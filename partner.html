@@ -127,7 +127,7 @@
         <label><input type="checkbox" class="stf" value="예상" checked> 예상 (배송 전)</label>
       </div>
       <div class="sel-sum" id="selSum"></div>
-      <div class="table-wrap"><table style="min-width:640px"><thead><tr><th>주문일</th><th>상품</th><th>수량</th><th>개당 수당</th><th>수당</th><th>상태</th><th>지급일</th></tr></thead><tbody id="orderRows"><tr><td colspan="7">불러오는 중입니다.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table style="min-width:720px"><thead><tr><th>주문일</th><th>주문자</th><th>상품</th><th>수량</th><th>개당 수당</th><th>수당</th><th>상태</th><th>지급일</th></tr></thead><tbody id="orderRows"><tr><td colspan="8">불러오는 중입니다.</td></tr></tbody></table></div>
     </section>
     <!-- 2026-11-16 내가 연결한 공급처 (벤더 수수료) — 연결한 공급처가 있는 파트너에게만 보임 -->
     <section class="card hidden" id="vendorCard">
@@ -376,8 +376,8 @@ function renderOrders(){
   $('selSum').innerHTML=`선택한 상태 합계 <b>${money(total)}</b> · ${shown.length}건 · ${qty.toLocaleString('ko-KR')}개`;
   $('orderRows').innerHTML=shown.length?shown.map(o=>{
     const unit=o.unitEventCommission>0?`${money(o.unitBaseCommission)} + <span class="ev">🔥 ${money(o.unitEventCommission)}</span>`:money(o.unitCommission);
-    return `<tr><td>${esc(o.orderDate)}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity||0)}개</td><td>${unit}</td><td><b>${money(o.commission)}</b></td><td><span class="st ${stClass[o.status]||''}">${esc(o.status)}</span></td><td>${esc(o.paymentDate||'-')}</td></tr>`;
-  }).join(''):'<tr><td colspan="7">체크한 상태의 주문이 없습니다.</td></tr>';
+    return `<tr><td>${esc(o.orderDate)}</td><td>${esc(o.buyer||'-')}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity||0)}개</td><td>${unit}</td><td><b>${money(o.commission)}</b></td><td><span class="st ${stClass[o.status]||''}">${esc(o.status)}</span></td><td>${esc(o.paymentDate||'-')}</td></tr>`;
+  }).join(''):'<tr><td colspan="8">체크한 상태의 주문이 없습니다.</td></tr>';
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('stf'))renderOrders();});
 function parseLocal(v){const m=String(v||'').match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]):null;}
