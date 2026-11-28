@@ -11,7 +11,7 @@
 .period{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.period input[type=date]{padding:9px;border:1px solid #ccd3cc;border-radius:8px;font-family:inherit}.chip{background:#eef1ee;color:#222;padding:8px 12px;border-radius:999px;font-size:13px}.chip.on{background:#16875a;color:#fff}
 .stfilter{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;margin:12px 0;padding:10px 12px;background:#f6f8f6;border:1px solid #e1e8e3;border-radius:10px;font-size:14px}.stfilter label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .sel-sum{font-size:14px;margin:6px 0 10px}.sel-sum b{font-size:18px;color:#16875a}
-.st{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}.st-paid{background:#e3f4ea;color:#17623f}.st-conf{background:#e8f0fb;color:#1d4f91}.st-exp{background:#f3f3f3;color:#555}
+.st{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}.st-paid{background:#e3f4ea;color:#17623f}.st-conf{background:#e8f0fb;color:#1d4f91}.st-exp{background:#f3f3f3;color:#555}.st-cancel{background:#fdeaea;color:#a32121;text-decoration:line-through}
 .ev{display:inline-block;padding:3px 9px;border-radius:999px;background:#fff1e0;color:#b45309;font-size:12px;font-weight:800}
 .stat.paid strong{color:#16875a}
 .vgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -127,6 +127,7 @@
         <label><input type="checkbox" class="stf" value="지급완료" checked> 지급완료</label>
         <label><input type="checkbox" class="stf" value="확정" checked> 확정 (지급 예정)</label>
         <label><input type="checkbox" class="stf" value="예상" checked> 예상 (배송 전)</label>
+        <label><input type="checkbox" class="stf" value="취소"> 취소된 주문 보기</label>
       </div>
       <div class="sel-sum" id="selSum"></div>
       <div class="table-wrap"><table style="min-width:720px"><thead><tr><th>주문일</th><th>주문자</th><th>상품</th><th>수량</th><th>개당 수당</th><th>수당</th><th>상태</th><th>지급일</th></tr></thead><tbody id="orderRows"><tr><td colspan="8">불러오는 중입니다.</td></tr></tbody></table></div>
@@ -368,14 +369,14 @@ async function agreeVendorTerms(){
   finally{ btn.disabled=false; btn.textContent='동의하기'; }
 }
 function checkedStatuses(){return [...document.querySelectorAll('.stf:checked')].map(x=>x.value);}
-const stClass={'지급완료':'st-paid','확정':'st-conf','예상':'st-exp'};
+const stClass={'지급완료':'st-paid','확정':'st-conf','예상':'st-exp','취소':'st-cancel'};
 function renderOrders(){
   const list=(dash&&dash.orders)||[], on=checkedStatuses();
   const shown=list.filter(o=>on.includes(o.status));
-  const sum={지급완료:0,확정:0,예상:0}; let qty=0;
-  shown.forEach(o=>{sum[o.status]+=Number(o.commission||0);qty+=Number(o.quantity||0);});
+  const sum={지급완료:0,확정:0,예상:0,취소:0}; let qty=0;
+  shown.forEach(o=>{if(o.status==='취소')return;sum[o.status]+=Number(o.commission||0);qty+=Number(o.quantity||0);});
   const total=on.reduce((t,k)=>t+sum[k],0);
-  $('selSum').innerHTML=`선택한 상태 합계 <b>${money(total)}</b> · ${shown.length}건 · ${qty.toLocaleString('ko-KR')}개`;
+  $('selSum').innerHTML=`선택한 상태 합계 <b>${money(total)}</b> · ${shown.filter(o=>o.status!=='취소').length}건 · ${qty.toLocaleString('ko-KR')}개`;
   $('orderRows').innerHTML=shown.length?shown.map(o=>{
     const unit=o.unitEventCommission>0?`${money(o.unitBaseCommission)} + <span class="ev">🔥 ${money(o.unitEventCommission)}</span>`:money(o.unitCommission);
     return `<tr><td>${esc(o.orderDate)}</td><td>${esc(o.buyer||'-')}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity||0)}개</td><td>${unit}</td><td><b>${money(o.commission)}</b></td><td><span class="st ${stClass[o.status]||''}">${esc(o.status)}</span></td><td>${esc(o.paymentDate||'-')}</td></tr>`;
@@ -412,8 +413,8 @@ function drawCard(){
   c.fillStyle='#fff';roundRect(c,60,60,W-120,H-120,40);c.fill();
   c.textAlign='center';c.fillStyle='#16875a';c.font='800 46px '+F;c.fillText('🧺 해남공구마켓 파트너 실적',W/2,150);
   c.fillStyle='#555';c.font='600 36px '+F;c.fillText(maskName(dash.partner.name)+' 파트너 · '+periodText(),W/2,215);
-  const on=checkedStatuses(), list=(dash.orders||[]).filter(o=>on.includes(o.status));
-  const sum={지급완료:0,확정:0,예상:0};let qty=0;list.forEach(o=>{sum[o.status]+=Number(o.commission||0);qty+=Number(o.quantity||0);});
+  const on=checkedStatuses(), list=(dash.orders||[]).filter(o=>o.status!=='취소'&&on.includes(o.status));
+  const sum={지급완료:0,확정:0,예상:0,취소:0};let qty=0;list.forEach(o=>{sum[o.status]+=Number(o.commission||0);qty+=Number(o.quantity||0);});
   c.fillStyle='#222';c.font='700 44px '+F;c.fillText('판매 '+qty.toLocaleString('ko-KR')+'개 · 주문 '+list.length+'건',W/2,310);
   const hide=$('hideMoney').checked;
   c.fillStyle='#f3f8f5';roundRect(c,120,350,W-240,300,28);c.fill();
