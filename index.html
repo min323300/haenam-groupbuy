@@ -234,6 +234,8 @@ main>.section-head{display:none}
 <header><div class="header-in"><div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer"><img src="/logo-seal.png" alt="" class="logo-mark" width="40" height="40"><span>해남공구마켓<small>전국 생산자와 함께하는 농·수·축산물 공동구매</small></span></div><div class="search-wrap"><input id="productSearch" type="search" autocomplete="off" placeholder="상품 찾기 (키위, ㄱㄷ)" aria-label="상품 찾기" oninput="onProductSearch()" onfocus="onProductSearch()"><div id="searchSuggest" class="search-suggest"></div></div><div class="header-right"><button type="button" id="a2hsHead" class="a2hs-head" onclick="a2hsOpen()" hidden>📲 바로가기</button><a class="header-link lookup-link" href="#" onclick="event.preventDefault();openLookupModal()">주문조회</a><a class="header-link" href="#products">진행 공구 보기</a></div></div><nav id="catTabs" class="cat-tabs" aria-label="상품 카테고리"></nav></header>
 <div id="a2hsBar" class="a2hs-bar" hidden><img src="/icon-192.png" alt=""><div><b>해남공구마켓 바로가기</b><small>홈 화면에 추가하면 다음 공구도 한 번에!</small></div><button type="button" class="go" onclick="a2hsOpen()">추가하기</button><button type="button" class="x" onclick="a2hsLater()" aria-label="닫기">✕</button></div>
 <div id="a2hsModal" class="a2hs-modal" onclick="if(event.target===this)a2hsClose()"><div class="box"><button type="button" class="x" onclick="a2hsClose()" aria-label="닫기">✕</button><img src="/icon-192.png" alt="" class="ic"><h3>홈 화면에 바로가기 추가</h3><div id="a2hsGuide"></div></div></div>
+<div id="refBanner" class="ref-banner" hidden></div>
+<style>.ref-banner{background:#fff8e1;border-bottom:1px solid #f3dfa6;color:#6b4b00;text-align:center;padding:10px 14px;font-size:15px;font-weight:600}.ref-banner b{color:#17623f;font-weight:800}</style>
 <section class="hero"><div class="hero-in"><div><div class="eyebrow">HAENAM GROUP BUY MARKET</div><h1>전국 생산자의 좋은 상품을<br>함께 더 합리적으로</h1><p>농산물·수산물·축산물까지 전국 생산자가 직접 준비한 공동구매를 한곳에서 확인하세요.<br>남은 기간과 현재 주문 현황도 실시간으로 확인할 수 있습니다.</p></div><div class="hero-box"><strong>🌾 지금 진행 중인 공구</strong><span>상품마다 마감일과 현재 주문 현황이 표시됩니다. 마감 전에 주문해 주세요.</span></div></div></section>
 <div class="stats"><div class="stats-in"><div class="stat"><span>진행 중 공구</span><b id="activeCount">-</b></div><div class="stat"><span>전체 주문</span><b id="totalOrders">-</b></div><div class="stat"><span>등록 상품</span><b id="totalProducts">-</b></div></div></div>
 <main id="products"><div class="section-head"><div><div class="eyebrow">NOW OPEN</div><h2>진행 중인 공동구매</h2></div><p>상품을 눌러 주문과 결제계좌를 확인하세요.</p></div><div id="cardBanner" class="cbanner" hidden></div><div id="productGrid" class="grid"><div class="loading">공구상품을 불러오는 중입니다.</div></div>
@@ -522,6 +524,17 @@ function getPartnerRef(){
 }
 
 capturePartnerRef();
+/* 2026-11-28 파트너 링크로 들어온 손님에게 추천 파트너 이름 표시 */
+(async function showRefBanner(){
+  try{
+    const ref=getPartnerRef(); const box=document.getElementById('refBanner'); if(!ref||!box)return;
+    const CK='haenamRefName:'+ref; let name='';
+    try{const c=JSON.parse(localStorage.getItem(CK)||'null'); if(c&&Date.now()-c.t<86400000)name=c.n;}catch(_){}
+    if(!name){const r=await fetch(API_URL+'?action=partnerPublic&ref='+encodeURIComponent(ref)); const j=await r.json(); if(!j||!j.success||!j.name)return; name=String(j.name); try{localStorage.setItem(CK,JSON.stringify({n:name,t:Date.now()}));}catch(_){} }
+    box.innerHTML='🤝 <b>'+e(name)+'</b> 파트너님이 추천한 해남공구마켓입니다';
+    box.hidden=false;
+  }catch(_){}
+})();
 
 // 광고 소재 추적: 마지막으로 클릭한 링크의 utm 값을 30일간 보관 (파트너 ref와 같은 기준)
 const UTM_STORE_KEY = 'haenamUtm';
