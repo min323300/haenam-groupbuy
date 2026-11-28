@@ -281,7 +281,7 @@ main>.section-head{display:none}
 <footer>
   <div>해남공구마켓 · 전국 생산자와 함께하는 농·수·축산물 공동구매</div>
   <div id="businessFooter" style="margin-top:10px;line-height:1.8;"></div>
-  <div style="margin-top:8px"><a href="/refund.html" style="color:#fff">배송·교환·환불 안내</a> · <a href="/?lookup=1" style="color:#fff" onclick="event.preventDefault();openLookupModal()">주문조회</a></div>
+  <div style="margin-top:8px"><a href="/refund.html" style="color:#fff">배송·교환·환불 안내</a> · <a href="/biz/" style="color:#fff">🏪 업소용 포장용기</a> · <a href="/?lookup=1" style="color:#fff" onclick="event.preventDefault();openLookupModal()">주문조회</a></div>
   <!--SEO-LIST-START--><nav class="seo-list" aria-label="공동구매 상품"><b>공동구매 상품</b> <a href="/p/P-20261124200001-217.html">남해안 생물 피꼬막</a> · <a href="/p/P-20261128114501-215.html">제주 노지감귤</a> · <a href="/p/P-20261127213001-412.html">벌교 새꼬막</a> · <a href="/p/P-20261120170001-311.html">홍가리비</a> · <a href="/p/P-20261125210501-118.html">남해안 생굴무침</a> · <a href="/p/P-20261023175212-432.html">해남절임배추</a> · <a href="/p/P-20261121235001-573.html">꽁치과메기</a> · <a href="/p/P-20261110235320-768.html">해남골드키위</a> · <a href="/p/P-20261124210501-641.html">꽁치과메기 야채세트</a> · <a href="/p/P-20261120184001-905.html">손질 갑오징어</a> · <a href="/p/P-20261120192501-836.html">순살갈치</a> · <a href="/p/P-20261029134408-654.html">해남고구마</a> · <a href="/p/P-20261121083101-742.html">곱창김</a> · <a href="/p/P-20261122164501-779.html">해남 흰다리새우</a> · <a href="/p/P-20261122204501-114.html">수제떡갈비 선물세트</a> · <a href="/p/P-20261122211501-427.html">한돈 수제 함박스테이크</a> · <a href="/p/P-20261120191601-163.html">킹크랩 2.5kg</a> · <a href="/p/P-20261120191901-571.html">대게</a> · <a href="/p/P-20261118200553-487.html">부사 사과</a> · <a href="/p/P-20261115160022-362.html">참두릅</a> · <a href="/p/P-20261115170659-606.html">LA갈비선물세트</a> · <a href="/p/P-20261115170801-921.html">갈비살</a> · <a href="/p/P-20261118200604-750.html">나주 신고배 특품 5kg</a> · <a href="/p/">전체 상품 보기</a></nav><!--SEO-LIST-END-->
 </footer>
 
@@ -496,6 +496,24 @@ main>.section-head{display:none}
 </div>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbz9-pk6kkPk01Lh11agNKxeV1Gjo_kzAPYOXyJ9kXUVY7r8t3ptrLurCjOwdTf31f00ug/exec';
+/* 2026-11-29 업소용 용기 전용 가게: haenamgonggu.kr/biz (농수산물과 분리) */
+const BIZ_SITE=(()=>{try{return new URLSearchParams(location.search).get('site')==='biz'||/^\/biz(\/|$)/.test(location.pathname)}catch(_){return false}})();
+if(BIZ_SITE){try{const u=new URL(location.href);u.searchParams.delete('site');u.searchParams.delete('cat');history.replaceState(null,'','/biz/'+u.search+u.hash);}catch(_){}}
+if(BIZ_SITE){try{
+  document.title='해남공구마켓 업소용 | 식당·배달 포장용기';
+  document.body.classList.add('biz-site');
+  const q=(sel)=>document.querySelector(sel);
+  const logo=q('header .logo span'); if(logo) logo.innerHTML='해남공구마켓 <b class="biz-badge">업소용</b><small>식당·배달 업소용 포장용기 · 사업자 가격</small>';
+  const lg=q('header .logo'); if(lg) lg.onclick=()=>{location.href='/biz/'};
+  const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
+  document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)) a.textContent='용기 보기'; });
+  ['.hero','.stats','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
+  const sh=q('#products .section-head'); if(sh) sh.style.display='none';
+  const ft=q('footer > div'); if(ft) ft.innerHTML='해남공구마켓 업소용 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
+  const st=document.createElement('style');
+  st.textContent='.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}';
+  document.head.appendChild(st);
+}catch(_){}}
 
 // 파트너 전용 URL 추적
 // 시범 운영 기준: 마지막으로 클릭한 유효 형식의 파트너 ref를 30일간 보관합니다.
@@ -527,7 +545,7 @@ capturePartnerRef();
 /* 2026-11-28 파트너 링크로 들어온 손님에게 추천 파트너 이름 표시 */
 (async function showRefBanner(){
   try{
-    const ref=getPartnerRef(); const box=document.getElementById('refBanner'); if(!ref||!box)return;
+    const ref=getPartnerRef(); const box=document.getElementById('refBanner'); if(BIZ_SITE||!ref||!box)return;
     const CK='haenamRefName:'+ref; let name='';
     try{const c=JSON.parse(localStorage.getItem(CK)||'null'); if(c&&Date.now()-c.t<86400000)name=c.n;}catch(_){}
     if(!name){const r=await fetch(API_URL+'?action=partnerPublic&ref='+encodeURIComponent(ref)); const j=await r.json(); if(!j||!j.success||!j.name)return; name=String(j.name); try{localStorage.setItem(CK,JSON.stringify({n:name,t:Date.now()}));}catch(_){} }
@@ -755,7 +773,7 @@ function onProductSearch(){
  searchQuery=input.value; renderProducts();
  const q=searchQuery.trim();
  if(!q){box.classList.remove('open');box.innerHTML='';return}
- const list=products.filter(p=>s(leaderOf(p).productCode)===s(p.productCode)&&stateOf(p)!=='종료')
+ const list=products.filter(p=>s(leaderOf(p).productCode)===s(p.productCode)&&stateOf(p)!=='종료'&&(BIZ_SITE?isBiz(p):!isBiz(p)))
   .map(p=>({p,sc:matchScore(p,q)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||displayOrderOf(a.p)-displayOrderOf(b.p)).slice(0,6);
  box.innerHTML=list.length?list.map(({p})=>`<button type="button" class="suggest-item" onmousedown="event.preventDefault();pickSuggest('${e(p.productCode)}')"><span>${hl(groupOf(p)||p.productName,q)}</span><b>${stateOf(p)==='판매중'?money(p.salePrice)+(siblingsOf(p).length>1?'~':''):e(stateOf(p))}</b></button>`).join(''):'<div class="suggest-empty">찾는 상품이 없어요. 아래 "상품 문의하기"로 요청해 주세요.</div>';
  box.classList.add('open');
@@ -839,7 +857,7 @@ const BIZ_DETAILS={'탕·찜·면용기':['탕용기','찜용기','죽·면용�
 function bizDetailsOf(p){const raw=[leaderOf(p)].concat(siblingsOf(p),[p]).map(x=>s(productMeta(x,'category'))).find(c=>c&&/^업소용/.test(c))||'';return raw.split(/\s*,\s*/).slice(2);}
 function bizSubsOf(p){const raw=[leaderOf(p)].concat(siblingsOf(p),[p]).map(x=>s(productMeta(x,'category'))).find(c=>c&&/업소용|용기|일회용|카페용품|포장기계/.test(c))||'';return raw.split(/\s*,\s*/).filter(x=>BIZ_SUBS.includes(x));}
 function isBiz(p){const raw=[leaderOf(p)].concat(siblingsOf(p),[p]).map(x=>s(productMeta(x,'category'))).join(',');return raw.split(/\s*,\s*/).some(x=>x==='업소용'||x===BIZ_CAT||BIZ_SUBS.includes(x));}
-let currentCat=(()=>{try{const c=new URLSearchParams(location.search).get('cat');return (CATEGORIES.includes(c)||c==='선물'||c===BIZ_CAT)?c:'전체'}catch(_){return '전체'}})();
+let currentCat=BIZ_SITE?BIZ_CAT:(()=>{try{const c=new URLSearchParams(location.search).get('cat');if(c===BIZ_CAT){location.replace('/biz/');return '전체'}return (CATEGORIES.includes(c)||c==='선물'||c===BIZ_CAT)?c:'전체'}catch(_){return '전체'}})();
 // 2026-11-22 선물용: 원래 카테고리와 별도로 '선물' 탭에도 보임 (관리자 체크 또는 상품명에 '선물')
 function isGift(p){const sib=[leaderOf(p)].concat(siblingsOf(p),[p]);if(sib.some(x=>/^(1|y|yes|선물|true)$/i.test(productMeta(x,'gift'))))return true;return /선물/.test(s(groupOf(p)||p.productName))}
 function categoriesOf(p){
@@ -861,14 +879,15 @@ function categoryOf(p){
 }
 function renderCatTabs(list){
  const nav=document.getElementById('catTabs'); if(!nav)return;
+ if(BIZ_SITE){nav.innerHTML='';return}
  const live=list.filter(p=>stateOf(p)!=='종료'&&!isBiz(p));
  const cnt={}; live.forEach(p=>{categoriesOf(p).forEach(c=>{cnt[c]=(cnt[c]||0)+1})});
  const giftN=live.filter(isGift).length;
  const tabs=['전체'].concat(giftN?['선물']:[],CATEGORIES.filter(c=>cnt[c]));
  if(tabs.length<3){nav.innerHTML='';return}
- if(!tabs.includes(currentCat)&&currentCat!==BIZ_CAT)currentCat='전체';
+ if(!tabs.includes(currentCat))currentCat='전체';
  nav.innerHTML=tabs.map(c=>`<button type="button" class="cat-tab${c===currentCat?' on':''}" onclick="setCategory('${c}')">${c}</button>`).join('')
-   +`<button type="button" class="cat-tab biz${currentCat===BIZ_CAT?' on':''}" onclick="setCategory('${BIZ_CAT}')">🏪 ${BIZ_CAT}</button>`;
+;
  const on=nav.querySelector('.on'); if(on&&on.scrollIntoView&&currentCat!=='전체'){try{nav.scrollLeft=on.offsetLeft-40}catch(_){}}
 }
 function setCategory(c){
@@ -939,8 +958,8 @@ function renderProducts(){
    .filter(p=>s(leaderOf(p).productCode)===s(p.productCode)) // 옵션 묶음은 대표 상품 카드 1개만
    .filter(p=>!searchQuery.trim()||matchScore(p,searchQuery)>0);
  if(!searchQuery.trim())renderCatTabs(sorted);
- {const bz=currentCat===BIZ_CAT&&!searchQuery.trim();[['bizInfo',!bz],['partner-join',bz],['reviews',bz],['supplier-partnership',bz]].forEach(([id,h])=>{const el=document.getElementById(id);if(el)el.hidden=h});}
- if(currentCat===BIZ_CAT&&!searchQuery.trim()){
+ {const bz=BIZ_SITE;[['bizInfo',!bz],['partner-join',bz],['reviews',bz],['supplier-partnership',bz]].forEach(([id,h])=>{const el=document.getElementById(id);if(el)el.hidden=h});}
+ if(BIZ_SITE){
    const all=sorted.filter(isBiz);
    const cnt={}; all.filter(p=>stateOf(p)!=='종료').forEach(p=>bizSubsOf(p).forEach(c=>{cnt[c]=(cnt[c]||0)+1}));
    const cl=(currentBizSub==='전체'?all:all.filter(p=>bizSubsOf(p).includes(currentBizSub))).filter(p=>!currentBizDetail||bizDetailsOf(p).includes(currentBizDetail));
@@ -951,7 +970,7 @@ function renderProducts(){
    grid.innerHTML=`<div class="cat-head"><h2>🏪 ${BIZ_CAT}</h2><span>식당·배달·식품 업소용</span></div>`+subs+(cl.length?cl.map(p=>productCardHtml(p,'')).join(''):empty);
    return;
  }
- if(!searchQuery.trim())sorted=sorted.filter(p=>!isBiz(p)); // 업소용 용기는 전체·일반 카테고리에 안 섞음
+ sorted=sorted.filter(p=>!isBiz(p)); // 업소용 용기는 전체·일반 카테고리에 안 섞음
  const catOn=currentCat!=='전체'&&!searchQuery.trim();
  if(catOn){
    const cl=currentCat==='선물'?sorted.filter(isGift):sorted.filter(p=>categoriesOf(p).includes(currentCat));
@@ -1548,6 +1567,7 @@ orderForm.addEventListener('submit',async ev=>{
   const utm = getStoredUtm();
   const payload = {
   action: 'addOrder',
+  site: (typeof isBiz==='function'&&isBiz(currentProduct))?'biz':'',
   productCode: currentProduct.productCode,
   productName: currentProduct.productName,
   name: String(document.getElementById('name').value || '').trim(),
