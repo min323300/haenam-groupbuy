@@ -241,11 +241,11 @@ main>.section-head{display:none}
 <main id="products"><div class="section-head"><div><div class="eyebrow">NOW OPEN</div><h2>진행 중인 공동구매</h2></div><p>상품을 눌러 주문과 결제계좌를 확인하세요.</p></div><div id="cardBanner" class="cbanner" hidden></div><div id="productGrid" class="grid"><div class="loading">공구상품을 불러오는 중입니다.</div></div>
 
 <section class="biz-sample" id="bizSample" hidden>
- <div><b>🎁 처음이신 사장님께 무료 샘플을 보내드려요</b><span>쓰시는 용기 종류를 알려주시면 맞는 제품으로 골라 보내드립니다.</span></div>
- <button type="button" onclick="openSampleModal()">무료 샘플 신청하기</button>
+ <div><b>🎁 처음이신 사장님께 샘플을 보내드려요</b><span>샘플은 무료, 택배비는 착불이에요. 신청하시면 담당자가 먼저 전화드리고 맞는 용기로 골라 보내드려요.</span></div>
+ <button type="button" onclick="openSampleModal()">샘플 신청하기</button>
 </section>
 <style>.biz-sample{margin:22px 0 0;padding:20px 22px;background:#1d3f74;color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.biz-sample b{display:block;font-size:18px;margin-bottom:4px}.biz-sample span{font-size:14px;opacity:.9}.biz-sample button{flex:none;background:#ffd84d;color:#1d3f74;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:800;cursor:pointer}@media(max-width:700px){.biz-sample{flex-direction:column;align-items:stretch;text-align:center}.biz-sample b{font-size:16px}}
-.sample-modal-card label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.sample-modal-card input,.sample-modal-card select,.sample-modal-card textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #ccd3cc;border-radius:9px;font-size:15px;font-family:inherit}.sample-modal-card textarea{min-height:70px}.sample-modal-card .sm-addr-row{display:flex;gap:8px}.sample-modal-card .sm-addr-row input{flex:1}.sample-modal-card .sm-addr-row button{flex:none;width:auto;padding:0 18px}.sample-modal-card .of-gap{margin-top:8px}.sample-chips{display:flex;flex-wrap:wrap;gap:6px}.sample-chips label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:500;border:1px solid #d5deeb;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}.sample-chips input{width:auto}.sample-agree{margin-top:14px;background:#f5f7fa;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}.sample-agree label{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:6px 0}.sample-agree input{width:auto;margin-top:3px}.sample-agree small{display:block;color:#666;font-weight:400}.sample-submit{margin-top:16px;width:100%;background:#1d3f74;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}</style>
+.sample-modal-card label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.sample-modal-card input,.sample-modal-card select,.sample-modal-card textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #ccd3cc;border-radius:9px;font-size:15px;font-family:inherit}.sample-modal-card textarea{min-height:70px}.sample-modal-card .sm-addr-row{display:flex;gap:8px}.sample-modal-card .sm-addr-row input{flex:1}.sample-modal-card .sm-addr-row button{flex:none;width:auto;padding:0 18px}.sample-modal-card .of-gap{margin-top:8px}.sample-chips{display:flex;flex-wrap:wrap;gap:6px}.sample-chips label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:500;border:1px solid #d5deeb;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}.sample-chips input{width:auto}.sample-agree{margin-top:14px;background:#f5f7fa;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}.sample-agree label{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:6px 0}.sample-agree input{width:auto;margin-top:3px}.sample-agree small{display:block;color:#666;font-weight:400}.sample-flow{background:#eef3fb;border:1px solid #d5deeb;border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.7;color:#1d3f74}.sample-submit{margin-top:16px;width:100%;background:#1d3f74;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}</style>
 <section class="biz-info" id="bizInfo" hidden>
  <h3>🏪 업소용 주문 안내</h3>
  <ul>
@@ -307,9 +307,10 @@ main>.section-head{display:none}
 </div>
 <div id="sampleModal" class="modal" onclick="if(event.target===this)closeSampleModal()">
  <div class="modal-card sample-modal-card" style="max-width:560px">
-  <div class="modal-top"><strong>🎁 업소용 무료 샘플 신청</strong><button class="close" type="button" onclick="closeSampleModal()">×</button></div>
+  <div class="modal-top"><strong>🎁 업소용 샘플 신청</strong><button class="close" type="button" onclick="closeSampleModal()">×</button></div>
   <div class="modal-body">
    <form id="sampleForm" autocomplete="on">
+    <div class="sample-flow">① 신청 → ② <b>담당자가 전화</b>로 쓰시는 용기 확인 → ③ 샘플 발송<br><b>샘플은 무료</b>이고, <b>택배비는 착불</b>(받으실 때 결제)이에요.</div>
     <label>상호 (가게 이름)</label><input id="smCompany" required maxlength="40" placeholder="예: 해남반점">
     <label>업종</label><select id="smType" required><option value="">선택해 주세요</option><option>한식</option><option>중식</option><option>분식</option><option>치킨·피자</option><option>카페·디저트</option><option>반찬·도시락</option><option>회·초밥</option><option>배달 전문</option><option>농수산물 판매</option><option>기타</option></select>
     <label>담당자 성함</label><input id="smName" required maxlength="20" placeholder="예: 김민수" autocomplete="name">
@@ -320,6 +321,7 @@ main>.section-head{display:none}
     <input id="smAddrDetail" class="of-gap" maxlength="60" placeholder="상세 주소 (동·호수·층 등)" autocomplete="address-line2">
     <div id="smAddrGuide" class="addr-guide">👆 동·호수 등 상세 주소를 입력해 주세요</div>
     <label>받아보고 싶은 용기 <span style="font-weight:400;color:#888">(여러 개 선택 가능)</span></label><div class="sample-chips" id="smKinds"></div>
+    <label>통화 편한 시간</label><select id="smCallTime" required><option value="">선택해 주세요</option><option>오전 (9~11시)</option><option>오후 (14~17시)</option><option>저녁 (장사 끝난 뒤)</option><option>아무 때나</option></select>
     <label>한 달 사용량 <span style="font-weight:400;color:#888">(대략, 선택)</span></label><select id="smQty"><option value="">모르겠어요</option><option>1,000개 미만</option><option>1,000~3,000개</option><option>3,000~10,000개</option><option>10,000개 이상</option></select>
     <label>요청사항 <span style="font-weight:400;color:#888">(선택)</span></label><textarea id="smMemo" maxlength="300" placeholder="지금 쓰는 용기 크기·재질, 원하는 단가 등을 적어 주시면 더 정확히 골라 드려요."></textarea>
     <input id="smWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
@@ -681,16 +683,17 @@ document.getElementById('sampleForm').addEventListener('submit',async ev=>{
  try{
   const phone=v('smPhone').replace(/[^0-9]/g,'');
   if(!v('smCompany')||!v('smType')||!v('smName'))throw new Error('상호·업종·성함을 모두 적어 주세요.');
+  if(!v('smCallTime'))throw new Error('통화 편한 시간을 골라 주세요.');
   if(!v('smAddrBase'))throw new Error('주소 검색 버튼을 눌러 주소를 골라 주세요.');
   if(!v('smAddrDetail'))throw new Error('상세 주소(동·호수·층)를 적어 주세요.');
   if(!/^0\d{8,10}$/.test(phone))throw new Error('연락처를 정확히 적어 주세요.');
   if(!document.getElementById('smPrivacy').checked)throw new Error('개인정보 수집·이용에 동의해 주세요.');
   const kinds=[...document.querySelectorAll('#smKinds input:checked')].map(x=>x.value);
   btn.disabled=true;btn.textContent='신청 중...';msg.className='msg ok';msg.textContent='신청을 보내고 있습니다.';
-  const payload={action:'bizSampleAdd',companyName:v('smCompany'),bizType:v('smType'),name:v('smName'),phone:v('smPhone'),address:'['+v('smZip')+'] '+v('smAddrBase')+' '+v('smAddrDetail'),kinds:kinds.join(', '),monthlyQty:v('smQty'),memo:v('smMemo'),privacyAgreed:true,marketingAgreed:document.getElementById('smMarketing').checked,website:v('smWebsite')};
+  const payload={action:'bizSampleAdd',companyName:v('smCompany'),bizType:v('smType'),name:v('smName'),phone:v('smPhone'),address:'['+v('smZip')+'] '+v('smAddrBase')+' '+v('smAddrDetail'),kinds:kinds.join(', '),monthlyQty:v('smQty'),callTime:v('smCallTime'),memo:v('smMemo'),privacyAgreed:true,marketingAgreed:document.getElementById('smMarketing').checked,website:v('smWebsite')};
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
   const d=await r.json(); if(!d||d.success===false)throw new Error((d&&d.message)||'신청을 보내지 못했습니다.');
-  msg.className='msg ok';msg.textContent='✅ 신청이 접수됐어요! 1~2일 안에 연락드리고 샘플을 보내드릴게요.';
+  msg.className='msg ok';msg.textContent='✅ 신청이 접수됐어요! 1~2일 안에 담당자가 전화드릴게요. (샘플 무료 · 택배비 착불)';
   document.getElementById('sampleForm').reset();
   try{if(window.trackOrderStep)window.trackOrderStep('biz_sample_done',null)}catch(_){}
   setTimeout(closeSampleModal,2500);
