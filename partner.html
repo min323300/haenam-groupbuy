@@ -264,7 +264,7 @@ async function loadDashboard(pre){
     if(res.role==='center'){ renderCenterMode(res); await loadPromoProducts(); return; }
     setCenterMode(false);
     $('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
-    $('partnerTitle').textContent=(res.partner.name||'파트너')+'님 실적';$('partnerCode').textContent='파트너코드 '+(res.partner.partnerCode||'');$('partnerUrl').value=withByName(res.partner.partnerUrl,res.partner.name);
+    $('partnerTitle').textContent=(res.partner.name||'파트너')+'님 실적';$('partnerCode').textContent='파트너코드 '+(res.partner.partnerCode||'');setPartnerLink(res.partner.partnerUrl,res.partner.name,res.partner.partnerCode);
     $('periodLabel').textContent=periodText()+' (주문 접수일 기준)';
     $('visitors').textContent=Number(res.visitors||0).toLocaleString('ko-KR')+'명';
     const s=res.summary||{};
@@ -293,7 +293,7 @@ function renderCenterMode(res){
   const p=res.partner||{};
   $('partnerTitle').textContent=(p.name||'센터장')+' 센터장님';
   $('partnerCode').textContent='센터장코드 '+(p.partnerCode||'')+(p.parentName?' · '+p.parentName+' 파트너 소속':'');
-  $('partnerUrl').value=withByName(p.partnerUrl,p.name);
+  setPartnerLink(p.partnerUrl,p.name,p.partnerCode);
   $('periodLabel').textContent=periodText()+' (주문 접수일 기준)';
   const s=res.summary||{};
   $('cOrders').textContent=Number(s.orders||0).toLocaleString('ko-KR')+'건';$('cQty').textContent=Number(s.quantity||0).toLocaleString('ko-KR')+'개';
@@ -766,7 +766,17 @@ function ppRenderNoteChips(){
 function ppNote(){ const el=$('ppNote'); return el?String(el.value||'').trim().slice(0,40):''; }
 try{ const el=document.getElementById('ppNote'); if(el){ el.value=localStorage.getItem(PP_NOTE_KEY)||PP_NOTE_PRESETS[0]; el.addEventListener('input',()=>{ try{localStorage.setItem(PP_NOTE_KEY,el.value)}catch(_){} ppRenderNoteChips(); }); ppRenderNoteChips(); } }catch(_){}
 function ppHeader(){ return ppName() ? ppName() + '님이 추천하는 해남 공동구매' : '해남공구마켓 추천 공동구매'; }
-function ppBase(){ return $('partnerUrl').value || MARKET_URL; }
+function ppBase(){ return $('partnerUrl').dataset.base || $('partnerUrl').value || MARKET_URL; }
+/* 2026-11-28 카톡 미리보기에 이름이 보이는 추천 페이지(/r/코드). 페이지가 없으면(새 파트너) 기존 ?ref 링크 */
+let REF_PAGE='';
+async function setPartnerLink(url,name,code){
+  const base=withByName(url,name); const box=$('partnerUrl'); box.dataset.base=base; box.value=base; REF_PAGE='';
+  code=String(code||'').trim(); if(!/^PT-[0-9-]+$/.test(code))return;
+  try{ const r=await fetch('/r/'+code+'.html',{method:'HEAD',cache:'no-store'}); if(!r.ok)return; }catch(_){ return; }
+  REF_PAGE=MARKET_URL.replace(/\/$/,'')+'/r/'+code;
+  const nm=String(name||'').trim().replace(/[&#?=\s]/g,'').slice(0,12);
+  box.value=REF_PAGE+(nm?'?by='+nm:'');
+}
 /* 2026-11-28 내 링크에 이름도 보이게: ...?ref=PT-0020&by=배수비 (실적은 ref 코드로만 잡힘) */
 function withByName(url,name){
   url=String(url||'').trim(); name=String(name||'').trim().replace(/[&#?=\s]/g,'').slice(0,12);
@@ -805,7 +815,7 @@ function ppShortCode(p){
   return clash || !/^\d{3,}$/.test(tail) ? code : tail;
 }
 function ppShortLink(params, withBy){
-  const u = new URL(ppBase());
+  const u = new URL(REF_PAGE || ppBase());
   u.searchParams.set('utm_source', 'kakao'); u.searchParams.set('utm_medium', 'share');
   Object.keys(params).forEach(k => u.searchParams.set(k, params[k]));
   if (withBy && ppName()) u.searchParams.set('by', ppName());
