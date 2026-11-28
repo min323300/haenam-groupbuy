@@ -94,3 +94,38 @@ function notifyOrderKakao(productName, qty, name) {
 function kakaoTest() {
   notifyOrderKakao('제주 노지감귤 5kg 로얄과(S·M·L)', 2, '테스트');
 }
+
+/** 2026-11-28 후기·고객요청·파트너신청·입점제휴·현금영수증 접수 알림 (짧은 요약만, 전화번호는 가림)
+ *  Code.gs doPost 에서: const _r = addReview_(data); notifyEventKakao_('addReview', data, _r); return jsonResponse(_r);
+ */
+function kakaoMaskPhone_(p) {
+  const d = String(p || '').replace(/[^0-9]/g, '');
+  return d.length >= 8 ? d.slice(0, 3) + '-****-' + d.slice(-4) : '';
+}
+function kakaoCut_(s, n) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+function notifyEventKakao_(action, data, result) {
+  try {
+    if (!result || result.success === false) return;
+    data = data || {};
+    let msg = '';
+    if (action === 'addReview') {
+      msg = '⭐ 새 구매후기 (승인 대기)\n' + kakaoCut_(data.productName, 30) + ' · ' + kakaoCut_(data.name, 10)
+        + '\n' + '★'.repeat(Math.max(0, Math.min(5, Number(data.rating) || 0))) + '\n' + kakaoCut_(data.content, 40);
+    } else if (action === 'customerRequestAdd') {
+      msg = '💬 고객요청\n' + kakaoCut_(data.productName, 30) + '\n' + kakaoCut_(data.name, 10) + ' · ' + kakaoCut_(data.requestType, 20) + '\n' + kakaoMaskPhone_(data.phone);
+    } else if (action === 'partnerApplicationAdd') {
+      msg = '🤝 파트너 신청\n' + kakaoCut_(data.name, 10) + ' · ' + kakaoMaskPhone_(data.phone);
+    } else if (action === 'supplierApplicationAdd') {
+      msg = '🏭 입점·공급 제휴 신청\n' + kakaoCut_(data.companyName, 20) + ' · ' + kakaoCut_(data.productName, 30)
+        + '\n담당 ' + kakaoCut_(data.managerName, 10) + ' · ' + kakaoMaskPhone_(data.phone);
+    } else if (action === 'cashReceiptRequest') {
+      msg = '🧾 현금영수증 신청\n주문번호 ' + kakaoCut_(data.orderNo, 30) + (data.type ? ' · ' + kakaoCut_(data.type, 10) : '');
+    }
+    if (msg) kakaoSendMe(msg);
+  } catch (e) {
+    Logger.log('카톡 알림 오류: ' + e);
+  }
+}
