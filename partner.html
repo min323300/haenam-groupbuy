@@ -264,7 +264,7 @@ async function loadDashboard(pre){
     if(res.role==='center'){ renderCenterMode(res); await loadPromoProducts(); return; }
     setCenterMode(false);
     $('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
-    $('partnerTitle').textContent=(res.partner.name||'파트너')+'님 실적';$('partnerCode').textContent='파트너코드 '+(res.partner.partnerCode||'');$('partnerUrl').value=res.partner.partnerUrl||'';
+    $('partnerTitle').textContent=(res.partner.name||'파트너')+'님 실적';$('partnerCode').textContent='파트너코드 '+(res.partner.partnerCode||'');$('partnerUrl').value=withByName(res.partner.partnerUrl,res.partner.name);
     $('periodLabel').textContent=periodText()+' (주문 접수일 기준)';
     $('visitors').textContent=Number(res.visitors||0).toLocaleString('ko-KR')+'명';
     const s=res.summary||{};
@@ -293,7 +293,7 @@ function renderCenterMode(res){
   const p=res.partner||{};
   $('partnerTitle').textContent=(p.name||'센터장')+' 센터장님';
   $('partnerCode').textContent='센터장코드 '+(p.partnerCode||'')+(p.parentName?' · '+p.parentName+' 파트너 소속':'');
-  $('partnerUrl').value=p.partnerUrl||'';
+  $('partnerUrl').value=withByName(p.partnerUrl,p.name);
   $('periodLabel').textContent=periodText()+' (주문 접수일 기준)';
   const s=res.summary||{};
   $('cOrders').textContent=Number(s.orders||0).toLocaleString('ko-KR')+'건';$('cQty').textContent=Number(s.quantity||0).toLocaleString('ko-KR')+'개';
@@ -767,13 +767,23 @@ function ppNote(){ const el=$('ppNote'); return el?String(el.value||'').trim().s
 try{ const el=document.getElementById('ppNote'); if(el){ el.value=localStorage.getItem(PP_NOTE_KEY)||PP_NOTE_PRESETS[0]; el.addEventListener('input',()=>{ try{localStorage.setItem(PP_NOTE_KEY,el.value)}catch(_){} ppRenderNoteChips(); }); ppRenderNoteChips(); } }catch(_){}
 function ppHeader(){ return ppName() ? ppName() + '님이 추천하는 해남 공동구매' : '해남공구마켓 추천 공동구매'; }
 function ppBase(){ return $('partnerUrl').value || MARKET_URL; }
+/* 2026-11-28 내 링크에 이름도 보이게: ...?ref=PT-0020&by=배수비 (실적은 ref 코드로만 잡힘) */
+function withByName(url,name){
+  url=String(url||'').trim(); name=String(name||'').trim().replace(/[&#?=\s]/g,'').slice(0,12);
+  if(!url) return '';
+  url=url.replace('https://min323300.github.io/haenam-groupbuy/','https://haenamgonggu.kr/');
+  if(!name||/[?&]by=/.test(url)) return url;
+  return url+(url.indexOf('?')>=0?'&':'?')+'by='+name;
+}
 // 2026-11-19 상품 1개 = 상품 페이지(/p/) 링크: 붙여넣으면 카톡이 그 상품 사진·가격으로 미리보기를 만듦
 function ppPageLink(p){
   const u = new URL('p/' + encodeURIComponent(promoText_(p.productCode)) + '.html', MARKET_URL);
   const ref = new URL(ppBase()).searchParams.get('ref'); if (ref) u.searchParams.set('ref', ref);
+  const by = new URL(ppBase()).searchParams.get('by'); if (by) u.searchParams.set('by', by);
   u.searchParams.set('utm_source', 'kakao'); u.searchParams.set('utm_medium', 'share');
-  return u.toString();
+  return byReadable(u.toString());
 }
+function byReadable(s){ return String(s).replace(/([?&]by=)([^&]*)/, function(m,k,v){ try{ return k+decodeURIComponent(v); }catch(_){ return m; } }); }
 function ppOneText(p){
   const sale = Number(p.salePrice || 0), dl = promoDeadline(p);
   const lines = [promoEmoji(p.productName) + ' ' + promoText_(p.productName) + (sale ? ' ' + sale.toLocaleString('ko-KR') + '원' : '')];
@@ -799,7 +809,7 @@ function ppShortLink(params, withBy){
   u.searchParams.set('utm_source', 'kakao'); u.searchParams.set('utm_medium', 'share');
   Object.keys(params).forEach(k => u.searchParams.set(k, params[k]));
   if (withBy && ppName()) u.searchParams.set('by', ppName());
-  return u.toString().replace(/%2C/g, ',');
+  return byReadable(u.toString().replace(/%2C/g, ','));
 }
 function ppLinkOne(p, withBy){ return ppPageLink(p); }
 function ppLinkPick(list, withBy){
