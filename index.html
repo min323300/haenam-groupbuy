@@ -240,6 +240,12 @@ main>.section-head{display:none}
 <div class="stats"><div class="stats-in"><div class="stat"><span>진행 중 공구</span><b id="activeCount">-</b></div><div class="stat"><span>전체 주문</span><b id="totalOrders">-</b></div><div class="stat"><span>등록 상품</span><b id="totalProducts">-</b></div></div></div>
 <main id="products"><div class="section-head"><div><div class="eyebrow">NOW OPEN</div><h2>진행 중인 공동구매</h2></div><p>상품을 눌러 주문과 결제계좌를 확인하세요.</p></div><div id="cardBanner" class="cbanner" hidden></div><div id="productGrid" class="grid"><div class="loading">공구상품을 불러오는 중입니다.</div></div>
 
+<section class="biz-sample" id="bizSample" hidden>
+ <div><b>🎁 처음이신 사장님께 무료 샘플을 보내드려요</b><span>쓰시는 용기 종류를 알려주시면 맞는 제품으로 골라 보내드립니다. (배송비 무료)</span></div>
+ <button type="button" onclick="openSampleModal()">무료 샘플 신청하기</button>
+</section>
+<style>.biz-sample{margin:22px 0 0;padding:20px 22px;background:#1d3f74;color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.biz-sample b{display:block;font-size:18px;margin-bottom:4px}.biz-sample span{font-size:14px;opacity:.9}.biz-sample button{flex:none;background:#ffd84d;color:#1d3f74;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:800;cursor:pointer}@media(max-width:700px){.biz-sample{flex-direction:column;align-items:stretch;text-align:center}.biz-sample b{font-size:16px}}
+.sample-modal-card label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.sample-modal-card input,.sample-modal-card select,.sample-modal-card textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #ccd3cc;border-radius:9px;font-size:15px;font-family:inherit}.sample-modal-card textarea{min-height:70px}.sample-chips{display:flex;flex-wrap:wrap;gap:6px}.sample-chips label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:500;border:1px solid #d5deeb;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}.sample-chips input{width:auto}.sample-agree{margin-top:14px;background:#f5f7fa;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}.sample-agree label{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:6px 0}.sample-agree input{width:auto;margin-top:3px}.sample-agree small{display:block;color:#666;font-weight:400}.sample-submit{margin-top:16px;width:100%;background:#1d3f74;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}</style>
 <section class="biz-info" id="bizInfo" hidden>
  <h3>🏪 업소용 주문 안내</h3>
  <ul>
@@ -296,6 +302,30 @@ main>.section-head{display:none}
     <p class="lk-note">주문서에 적은 이름과 전화번호가 모두 맞아야 조회됩니다. 송장번호를 누르면 택배사 배송조회로 이동합니다.</p>
    </form>
    <div id="lkResult"></div>
+  </div>
+ </div>
+</div>
+<div id="sampleModal" class="modal" onclick="if(event.target===this)closeSampleModal()">
+ <div class="modal-card sample-modal-card" style="max-width:560px">
+  <div class="modal-top"><strong>🎁 업소용 무료 샘플 신청</strong><button class="close" type="button" onclick="closeSampleModal()">×</button></div>
+  <div class="modal-body">
+   <form id="sampleForm" autocomplete="on">
+    <label>상호 (가게 이름)</label><input id="smCompany" required maxlength="40" placeholder="예: 해남반점">
+    <label>업종</label><select id="smType" required><option value="">선택해 주세요</option><option>한식</option><option>중식</option><option>분식</option><option>치킨·피자</option><option>카페·디저트</option><option>반찬·도시락</option><option>회·초밥</option><option>배달 전문</option><option>농수산물 판매</option><option>기타</option></select>
+    <label>담당자 성함</label><input id="smName" required maxlength="20" placeholder="예: 김민수" autocomplete="name">
+    <label>연락처</label><input id="smPhone" required inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel">
+    <label>샘플 받을 주소</label><input id="smAddr" required maxlength="120" placeholder="예: 전남 해남군 해남읍 ○○로 12, 1층" autocomplete="street-address">
+    <label>받아보고 싶은 용기 <span style="font-weight:400;color:#888">(여러 개 선택 가능)</span></label><div class="sample-chips" id="smKinds"></div>
+    <label>한 달 사용량 <span style="font-weight:400;color:#888">(대략, 선택)</span></label><select id="smQty"><option value="">모르겠어요</option><option>1,000개 미만</option><option>1,000~3,000개</option><option>3,000~10,000개</option><option>10,000개 이상</option></select>
+    <label>요청사항 <span style="font-weight:400;color:#888">(선택)</span></label><textarea id="smMemo" maxlength="300" placeholder="지금 쓰는 용기 크기·재질, 원하는 단가 등을 적어 주시면 더 정확히 골라 드려요."></textarea>
+    <input id="smWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
+    <div class="sample-agree">
+     <label><input type="checkbox" id="smPrivacy"><span>[필수] 개인정보 수집·이용 동의<small>수집 항목: 상호, 업종, 성함, 연락처, 주소 · 목적: 샘플 발송과 상담 · 보관: 상담 종료 후 1년</small></span></label>
+     <label><input type="checkbox" id="smMarketing"><span>[선택] 신상품·할인 소식 문자·카톡 수신 동의<small>동의하지 않아도 샘플은 받으실 수 있어요. 언제든 수신 거부할 수 있어요.</small></span></label>
+    </div>
+    <button class="sample-submit" type="submit" id="smBtn">샘플 신청하기</button>
+    <div id="smMsg" class="msg"></div>
+   </form>
   </div>
  </div>
 </div>
@@ -506,7 +536,7 @@ if(BIZ_SITE){try{
   const logo=q('header .logo span'); if(logo) logo.innerHTML='해남공구마켓 <b class="biz-badge">업소용</b><small>식당·배달 업소용 포장용기 · 사업자 가격</small>';
   const lg=q('header .logo'); if(lg) lg.onclick=()=>{location.href='/biz/'};
   const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
-  document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)) a.textContent='용기 보기'; });
+  document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; } });
   ['.hero','.stats','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
   const sh=q('#products .section-head'); if(sh) sh.style.display='none';
   const ft=q('footer > div'); if(ft) ft.innerHTML='해남공구마켓 업소용 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
@@ -630,6 +660,35 @@ function fillReviewProducts(){
 function openReviewModal(){fillReviewProducts();reviewModal.classList.add('open');document.body.style.overflow='hidden'}
 function closeReviewModal(){reviewModal.classList.remove('open');document.body.style.overflow=''}
 function reviewBackdropClose(ev){if(ev.target.id==='reviewModal')closeReviewModal()}
+/* 2026-11-29 업소용 무료 샘플 신청 */
+function openSampleModal(){
+ const box=document.getElementById('smKinds');
+ if(box&&!box.dataset.done){box.innerHTML=BIZ_SUBS.map(c=>`<label><input type="checkbox" value="${e(c)}">${e(c)}</label>`).join('');box.dataset.done='1';}
+ document.getElementById('smMsg').textContent='';document.getElementById('sampleModal').classList.add('open');document.body.style.overflow='hidden';
+ try{if(window.trackOrderStep)window.trackOrderStep('biz_sample_open',null)}catch(_){}
+}
+function closeSampleModal(){document.getElementById('sampleModal').classList.remove('open');document.body.style.overflow=''}
+document.getElementById('sampleForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ const v=id=>String(document.getElementById(id).value||'').trim();
+ const msg=document.getElementById('smMsg'), btn=document.getElementById('smBtn');
+ try{
+  const phone=v('smPhone').replace(/[^0-9]/g,'');
+  if(!v('smCompany')||!v('smType')||!v('smName')||!v('smAddr'))throw new Error('상호·업종·성함·주소를 모두 적어 주세요.');
+  if(!/^0\d{8,10}$/.test(phone))throw new Error('연락처를 정확히 적어 주세요.');
+  if(!document.getElementById('smPrivacy').checked)throw new Error('개인정보 수집·이용에 동의해 주세요.');
+  const kinds=[...document.querySelectorAll('#smKinds input:checked')].map(x=>x.value);
+  btn.disabled=true;btn.textContent='신청 중...';msg.className='msg ok';msg.textContent='신청을 보내고 있습니다.';
+  const payload={action:'bizSampleAdd',companyName:v('smCompany'),bizType:v('smType'),name:v('smName'),phone:v('smPhone'),address:v('smAddr'),kinds:kinds.join(', '),monthlyQty:v('smQty'),memo:v('smMemo'),privacyAgreed:true,marketingAgreed:document.getElementById('smMarketing').checked,website:v('smWebsite')};
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const d=await r.json(); if(!d||d.success===false)throw new Error((d&&d.message)||'신청을 보내지 못했습니다.');
+  msg.className='msg ok';msg.textContent='✅ 신청이 접수됐어요! 1~2일 안에 연락드리고 샘플을 보내드릴게요.';
+  document.getElementById('sampleForm').reset();
+  try{if(window.trackOrderStep)window.trackOrderStep('biz_sample_done',null)}catch(_){}
+  setTimeout(closeSampleModal,2500);
+ }catch(err){msg.className='msg err';msg.textContent=err.message||String(err);}
+ finally{btn.disabled=false;btn.textContent='샘플 신청하기';}
+});
 
 
 function s(v){return String(v==null?'':v)}
@@ -958,7 +1017,7 @@ function renderProducts(){
    .filter(p=>s(leaderOf(p).productCode)===s(p.productCode)) // 옵션 묶음은 대표 상품 카드 1개만
    .filter(p=>!searchQuery.trim()||matchScore(p,searchQuery)>0);
  if(!searchQuery.trim())renderCatTabs(sorted);
- {const bz=BIZ_SITE;[['bizInfo',!bz],['partner-join',bz],['reviews',bz],['supplier-partnership',bz]].forEach(([id,h])=>{const el=document.getElementById(id);if(el)el.hidden=h});}
+ {const bz=BIZ_SITE;[['bizSample',!bz],['bizInfo',!bz],['partner-join',bz],['reviews',bz],['supplier-partnership',bz]].forEach(([id,h])=>{const el=document.getElementById(id);if(el)el.hidden=h});}
  if(BIZ_SITE){
    const all=sorted.filter(isBiz);
    const cnt={}; all.filter(p=>stateOf(p)!=='종료').forEach(p=>bizSubsOf(p).forEach(c=>{cnt[c]=(cnt[c]||0)+1}));
@@ -2032,7 +2091,7 @@ document.getElementById('customerRequestForm').addEventListener('submit',async f
   this.reset();
  }catch(err){
   msg.textContent='접수 오류: '+err.message;
-  msg.className='msg error';
+  msg.className='msg err';
  }finally{
   btn.disabled=false; btn.textContent='요청 접수하기';
  }
