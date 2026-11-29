@@ -444,11 +444,11 @@ async function saveSupplierApplication(btn){
       </div>
       <div id="plMessage" class="notice" style="display:none"></div>
       <div id="plResult" style="display:none;margin-top:10px">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
-          <div>
-            <table style="width:100%"><tbody id="plSummary"></tbody></table>
+        <div>
+          <div class="table-wrap">
+            <table style="width:100%;min-width:0;max-width:560px"><tbody id="plSummary"></tbody></table>
           </div>
-          <div id="plCostBox" style="border:1px solid #eee;border-radius:10px;padding:10px;background:#fff">
+          <div id="plCostBox" style="border:1px solid #eee;border-radius:10px;padding:10px;background:#fff;margin-top:12px;max-width:560px">
             <b>이번 달 광고비·기타비용 입력</b>
             <div class="muted" style="margin:4px 0 8px">당근 광고비, 포장·아이스팩 등. 저장하면 순이익에 바로 반영됩니다.</div>
             <label class="muted">광고비</label><input id="plAd" inputmode="numeric" placeholder="0">
@@ -3302,7 +3302,7 @@ async function loadMonthlyPl(){
 }
 function renderMonthlyPl(r){
   const t=r.totals, minus=v=>v?'−'+money(v):'0원';
-  const row=(k,v,st='')=>`<tr style="${st}"><td>${k}</td><td style="text-align:right">${v}</td></tr>`;
+  const row=(k,v,st='')=>`<tr style="${st}"><td style="text-align:left">${k}</td><td style="text-align:right;white-space:nowrap">${v}</td></tr>`;
   const line='border-top:2px solid #ddd;font-weight:800';
   $('plSummary').innerHTML=
     row(`매출 <span class="muted">(${t.orders}건 · ${t.boxes}박스${t.canceled?` · 취소 ${t.canceled}건 제외`:''})</span>`,money(t.revenue))+
