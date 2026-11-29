@@ -264,7 +264,7 @@ async function loadDashboard(pre){
     if(res.role==='center'){ renderCenterMode(res); await loadPromoProducts(); return; }
     setCenterMode(false);
     $('loginCard').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
-    $('partnerTitle').textContent=(res.partner.name||'파트너')+'님 실적';$('partnerCode').textContent='파트너코드 '+(res.partner.partnerCode||'');setPartnerLink(res.partner.partnerUrl,res.partner.name,res.partner.partnerCode);
+    $('partnerTitle').textContent=(res.partner.name||'파트너')+'님 실적';$('partnerCode').textContent='파트너코드 '+(res.partner.partnerCode||'');setPartnerLink(res.partner.partnerUrl,isOfficialCode(res.partner.partnerCode)?'':res.partner.name,res.partner.partnerCode);
     $('periodLabel').textContent=periodText()+' (주문 접수일 기준)';
     $('visitors').textContent=Number(res.visitors||0).toLocaleString('ko-KR')+'명';
     const s=res.summary||{};
@@ -744,11 +744,14 @@ function ppFilter(){
 $('ppFind').addEventListener('input', ppFilter);
 
 /* --- 링크 --- */
-function ppName(){ return promoText_(dash && dash.partner && dash.partner.name).trim().slice(0, 12); }
+/* 2026-11-29 대표·사무실 코드는 이름 대신 '해남공구마켓'으로 (카드·링크·손님 화면) */
+const OFFICIAL_CODES=['PT-0019','PT-0001'];
+function isOfficialCode(c){ return OFFICIAL_CODES.indexOf(String(c||'').trim().toUpperCase())>=0; }
+function ppName(){ if(dash && dash.partner && isOfficialCode(dash.partner.partnerCode)) return ''; return promoText_(dash && dash.partner && dash.partner.name).trim().slice(0, 12); }
 // 2026-11-18 카톡 카드에 들어갈 한마디 (이 기기에 기억)
 const PP_NOTE_KEY='hn_pp_note';
 // 추천 문구 3개 + 내가 쓴 문구(최근 6개)를 버튼으로 — 누르면 한마디 칸에 넣고 복사
-const PP_NOTE_PRESETS=['지인분들께 많은 홍보 부탁드립니다 🙏','산지에서 바로 보내는 공구가격이에요. 필요하신 분 주문하세요!','주문 마감 전에 꼭 확인해 보세요 ⏰'];
+const PP_NOTE_PRESETS=['이번 주 새 공구 오픈! 🎉','새로운 상품이 들어왔어요 🎉','지인분들께 많은 홍보 부탁드립니다 🙏','산지에서 바로 보내는 공구가격이에요. 필요하신 분 주문하세요!','주문 마감 전에 꼭 확인해 보세요 ⏰'];
 const PP_NOTE_MINE='hn_pp_note_mine';
 function ppNoteMine(){ try{ return JSON.parse(localStorage.getItem(PP_NOTE_MINE)||'[]').filter(Boolean).slice(0,6); }catch(_){ return []; } }
 function ppNoteRemember(t){ t=String(t||'').trim(); if(!t||PP_NOTE_PRESETS.includes(t)) return; const a=[t].concat(ppNoteMine().filter(x=>x!==t)).slice(0,6); try{localStorage.setItem(PP_NOTE_MINE,JSON.stringify(a))}catch(_){} ppRenderNoteChips(); }
@@ -765,7 +768,7 @@ function ppRenderNoteChips(){
 }
 function ppNote(){ const el=$('ppNote'); return el?String(el.value||'').trim().slice(0,40):''; }
 try{ const el=document.getElementById('ppNote'); if(el){ el.value=localStorage.getItem(PP_NOTE_KEY)||PP_NOTE_PRESETS[0]; el.addEventListener('input',()=>{ try{localStorage.setItem(PP_NOTE_KEY,el.value)}catch(_){} ppRenderNoteChips(); }); ppRenderNoteChips(); } }catch(_){}
-function ppHeader(){ return ppName() ? ppName() + '님이 추천하는 해남 공동구매' : '해남공구마켓 추천 공동구매'; }
+function ppHeader(){ return ppName() ? ppName() + '님이 추천하는 해남 공동구매' : '해남공구마켓이 추천하는 공동구매'; }
 function ppBase(){ return $('partnerUrl').dataset.base || $('partnerUrl').value || MARKET_URL; }
 /* 2026-11-28 카톡 미리보기에 이름이 보이는 추천 페이지(/r/코드). 페이지가 없으면(새 파트너) 기존 ?ref 링크 */
 let REF_PAGE='';
