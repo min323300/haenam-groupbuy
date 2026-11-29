@@ -434,6 +434,36 @@ async function saveSupplierApplication(btn){
       <button class="secondary" type="button" onclick="loadPurchaseFormData()">상품·공급처 불러오기</button>
     </div>
 
+    <!-- 2026-11-29 월별 손익 · 실장 성과급 -->
+    <details id="plBox" open style="margin-top:14px;border:2px solid #f0d9a8;border-radius:12px;padding:10px 14px;background:#fffcf4">
+      <summary style="font-weight:800;cursor:pointer;font-size:16px">📊 월별 손익 · 실장 성과급 <span class="muted" style="font-weight:400">(월을 고르고 「조회」를 누르세요)</span></summary>
+      <div class="toolbar" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+        <select id="plMonth" style="max-width:170px"></select>
+        <button type="button" class="primary" onclick="loadMonthlyPl()">조회</button>
+        <span class="muted">순이익 = 매출 − 원가·택배비 − 파트너수당 − 벤더수당 − 광고비 − 기타비용</span>
+      </div>
+      <div id="plMessage" class="notice" style="display:none"></div>
+      <div id="plResult" style="display:none;margin-top:10px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+          <div>
+            <table style="width:100%"><tbody id="plSummary"></tbody></table>
+          </div>
+          <div id="plCostBox" style="border:1px solid #eee;border-radius:10px;padding:10px;background:#fff">
+            <b>이번 달 광고비·기타비용 입력</b>
+            <div class="muted" style="margin:4px 0 8px">당근 광고비, 포장·아이스팩 등. 저장하면 순이익에 바로 반영됩니다.</div>
+            <label class="muted">광고비</label><input id="plAd" inputmode="numeric" placeholder="0">
+            <label class="muted">기타비용</label><input id="plEtc" inputmode="numeric" placeholder="0">
+            <label class="muted">메모</label><input id="plMemo" placeholder="예: 당근 광고 11월분">
+            <button type="button" class="secondary" style="margin-top:8px" onclick="saveMonthlyPlCost()">저장하고 다시 계산</button>
+          </div>
+        </div>
+        <div id="plWarn" style="margin-top:10px"></div>
+        <div class="table-wrap" style="margin-top:10px">
+          <table style="min-width:640px"><thead><tr><th>상품</th><th>박스</th><th>매출</th><th>원가·택배</th><th>파트너수당</th><th>벤더수당</th><th>상품 순이익</th></tr></thead><tbody id="plProducts"></tbody></table>
+        </div>
+      </div>
+    </details>
+
     <!-- 2026-11-17 공급처별 상품·입고가 -->
     <details id="spdManage" open style="margin-top:14px;border:2px solid #cfe0d5;border-radius:12px;padding:10px 14px;background:#fbfdfb">
       <summary style="font-weight:800;cursor:pointer;font-size:16px">🏭 공급처별 상품·입고가 <span class="muted" style="font-weight:400">(공급처를 열어 정보 확인·수정, 상품과 입고가를 한 번에 등록)</span></summary>
@@ -3249,6 +3279,65 @@ function todayYmd(){
   return `${y}-${m}-${day}`;
 }
 
+/* ---------- 월별 손익 · 실장 성과급 (2026-11-29) ---------- */
+let plLast=null;
+function plPw(){ return ($('purchaseAdminPassword').value||'').trim() || adminPw(); }
+function plMonthOptions(list){
+  const sel=$('plMonth'); const cur=sel.value;
+  const now=new Date(); const thisMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const months=[...new Set([thisMonth,...(list||[])])].sort().reverse();
+  sel.innerHTML=months.map(m=>`<option value="${m}">${m.replace('-','년 ')}월</option>`).join('')+'<option value="all">전체 기간</option>';
+  sel.value=cur&&[...sel.options].some(o=>o.value===cur)?cur:thisMonth;
+}
+async function loadMonthlyPl(){
+  try{
+    const password=plPw(); if(!password) throw new Error('관리자 비밀번호를 입력해 주세요.');
+    const month=$('plMonth').value||'';
+    showMessage('plMessage','손익을 계산하고 있습니다...');
+    const res=await apiGet({action:'adminMonthlyPl',password,month});
+    if(!res.success) throw new Error(res.message||'조회 실패');
+    plLast=res; plMonthOptions(res.months); $('plMonth').value=res.month;
+    renderMonthlyPl(res); $('plMessage').style.display='none';
+  }catch(e){ showMessage('plMessage',e.message,true); }
+}
+function renderMonthlyPl(r){
+  const t=r.totals, minus=v=>v?'−'+money(v):'0원';
+  const row=(k,v,st='')=>`<tr style="${st}"><td>${k}</td><td style="text-align:right">${v}</td></tr>`;
+  const line='border-top:2px solid #ddd;font-weight:800';
+  $('plSummary').innerHTML=
+    row(`매출 <span class="muted">(${t.orders}건 · ${t.boxes}박스${t.canceled?` · 취소 ${t.canceled}건 제외`:''})</span>`,money(t.revenue))+
+    row('상품원가·택배비',minus(t.cost))+
+    row('매출이익',money(r.gross),line)+
+    row(`파트너수당 <span class="muted">(확정 ${money(t.partnerConfirmed)} · 예상 ${money(t.partnerExpected)})</span>`,minus(t.partner))+
+    row(`벤더수당 <span class="muted">(확정 ${money(t.vendorConfirmed)} · 예상 ${money(t.vendorExpected)})</span>`,minus(t.vendor))+
+    row('광고비',minus(r.ad))+
+    row('기타비용',minus(r.etc))+
+    row('순이익',money(r.net),line+';font-size:17px;color:'+(r.net<0?'#c62828':'#1b5e20'))+
+    row(`실장 성과급 (${Math.round(r.shareRate*100)}%)`,money(r.share),'font-weight:800;background:#fff3cd')+
+    row('└ 3.3% 공제',minus(r.tax))+
+    row('└ 실제 지급액',money(r.payout),'font-weight:800;font-size:17px;background:#fff3cd');
+  const all=r.all;
+  $('plCostBox').style.display=all?'none':'';
+  if(!all){ $('plAd').value=r.ad||''; $('plEtc').value=r.etc||''; $('plMemo').value=r.memo||''; }
+  const warn=[];
+  if(r.lossProducts.length) warn.push(`<div class="notice error" style="display:block">⚠️ 손해 상품: ${r.lossProducts.map(p=>esc(p.productName)+' ('+money(p.net)+')').join(', ')}</div>`);
+  if(r.missingCost.length) warn.push(`<div class="notice error" style="display:block">⚠️ 공급단가가 없어 원가 0원으로 계산된 상품: ${r.missingCost.map(p=>esc(p.productName)).join(', ')} — 위 「공급처별 상품·입고가」에서 단가를 등록해 주세요.</div>`);
+  if(!all && !r.ad) warn.push('<div class="muted">※ 이번 달 광고비가 아직 입력되지 않았습니다.</div>');
+  warn.push('<div class="muted">※ 예상 = 아직 배송완료 체크가 안 된 주문. 배송이 끝나면 확정으로 바뀝니다.</div>');
+  $('plWarn').innerHTML=warn.join('');
+  $('plProducts').innerHTML=r.products.map(p=>`<tr><td>${esc(p.productName)}${p.noCost?' <span style="color:#c62828">(단가없음)</span>':''}</td><td>${p.boxes}</td><td>${money(p.revenue)}</td><td>${money(p.cost)}</td><td>${money(p.partner)}</td><td>${money(p.vendor)}</td><td style="font-weight:700;color:${p.net<0?'#c62828':'inherit'}">${money(p.net)}</td></tr>`).join('')||'<tr><td colspan="7">이 기간 주문이 없습니다.</td></tr>';
+  $('plResult').style.display='block';
+}
+async function saveMonthlyPlCost(){
+  try{
+    if(!plLast||plLast.all) throw new Error('먼저 월을 골라 조회해 주세요.');
+    const password=plPw();
+    const res=await apiPost({action:'adminMonthlyPlSave',password,month:plLast.month,ad:$('plAd').value,etc:$('plEtc').value,memo:$('plMemo').value});
+    if(!res.success) throw new Error(res.message||'저장 실패');
+    await loadMonthlyPl(); showMessage('plMessage',res.message);
+  }catch(e){ showMessage('plMessage',e.message,true); }
+}
+document.addEventListener('DOMContentLoaded',()=>{ try{ plMonthOptions([]); }catch(e){} });
 async function loadPurchaseFormData(){
   try{
     const password=$('purchaseAdminPassword').value.trim();
