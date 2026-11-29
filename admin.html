@@ -376,7 +376,7 @@ async function saveSupplierApplication(btn){
     <div id="orderMessage" class="notice"></div>
     <div class="table-wrap" style="margin-top:12px">
       <table>
-        <thead><tr><th>주문번호</th><th>접수일시</th><th>상품</th><th>이름</th><th>연락처</th><th>수량</th><th>주소</th><th>희망도착일</th><th>고객요청</th><th>전화</th><th>입금</th><th>안내</th><th>배송</th><th>관리자메모</th><th>저장</th></tr></thead>
+        <thead><tr><th>주문번호</th><th>접수일시</th><th>상품</th><th>이름</th><th>연락처</th><th>수량</th><th>주소</th><th>희망도착일</th><th>고객요청</th><th>전화</th><th>입금</th><th>안내</th><th>배송</th><th title="홍보용 무상 발송: 매출·수당에서 빠지고 원가는 홍보비로 잡힙니다">🎁 홍보비</th><th>관리자메모</th><th>저장</th></tr></thead>
         <tbody id="orderRows"></tbody>
       </table>
     </div>
@@ -440,7 +440,7 @@ async function saveSupplierApplication(btn){
       <div class="toolbar" style="margin-top:10px;flex-wrap:wrap;gap:8px">
         <select id="plMonth" style="max-width:170px"></select>
         <button type="button" class="primary" onclick="loadMonthlyPl()">조회</button>
-        <span class="muted">순이익 = 매출 − 원가·택배비 − 파트너수당 − 벤더수당 − 광고비 − 기타비용</span>
+        <span class="muted">순이익 = 매출 − 원가·택배비 − 파트너수당 − 벤더수당 − 홍보비 − 광고비 − 기타비용</span>
       </div>
       <div id="plMessage" class="notice" style="display:none"></div>
       <div id="plResult" style="display:none;margin-top:10px">
@@ -1918,10 +1918,11 @@ function renderOrders(){
         <td><input type="checkbox" class="pay" ${o.paymentConfirmed?'checked':''}></td>
         <td><input type="checkbox" class="guide" ${o.guideCompleted?'checked':''}></td>
         <td><input type="checkbox" class="ship" ${o.shippingCompleted?'checked':''}></td>
+        <td>${o.cancelled?'-':`<label style="white-space:nowrap;cursor:pointer" title="${esc(o.promoReason||'')}"><input type="checkbox" class="promo" ${o.promo?'checked':''} onchange="togglePromoOrder(this)">${o.promo?' <span style="color:#b45309;font-weight:700">무상</span>':''}</label>`}</td>
         <td><input class="memo" value="${esc(o.adminMemo||'')}"></td>
         <td>${o.cancelled?'<span class="cancel-badge">취소·환불</span>':`<button class="primary" onclick="saveOrderRow(this)">저장</button><button class="secondary cancel-btn" type="button" onclick="cancelOrderRow(this)">취소·환불</button>`}</td>
       </tr>`).join('')
-    : '<tr><td colspan="15">선택한 조건에 맞는 주문이 없습니다.</td></tr>';
+    : '<tr><td colspan="16">선택한 조건에 맞는 주문이 없습니다.</td></tr>';
   const product = $('orderProductFilter').value;
   showMessage('orderMessage', `${product || '전체 상품'} · ${filteredRows.length}건 표시 (전체 ${orderCache.length}건 중)`);
 }
@@ -2054,6 +2055,27 @@ async function cancelOrderRow(btn){
     await fetchOrders(); renderOrders();
     showMessage('orderMessage',r.message||'취소·환불 처리했습니다.');
   }catch(e){ showMessage('orderMessage','취소 처리 오류: '+e.message,true); btn.disabled=false; btn.textContent='취소·환불'; }
+}
+// 2026-11-29 홍보비(무상 발송) 처리: 매출·파트너수당·벤더수당에서 빠지고 원가는 홍보비로 잡힘
+async function togglePromoOrder(cb){
+  const tr=cb.closest('tr'); const no=tr&&tr.dataset.order;
+  const password=$('adminPassword').value;
+  const on=cb.checked;
+  if(!password){ cb.checked=!on; showMessage('orderMessage','관리자 비밀번호를 입력해주세요.',true); return; }
+  const o=orderCache.find(x=>orderNoOf(x)===no)||{};
+  let reason='';
+  if(on){
+    reason=prompt(`[${o.name||''} · ${o.productName||''}] 홍보비(무상)로 처리합니다.\n사유를 적어 주세요 (예: 품질 보상, 후기용, 거래처 샘플)`,'');
+    if(reason===null){ cb.checked=false; return; }
+    if(!confirm('이 주문을 홍보비로 처리할까요?\n\n· 매출에서 빠집니다\n· 파트너수당·벤더수당이 0원이 됩니다\n· 상품원가·택배비는 「홍보비」로 잡힙니다\n· 체크를 풀면 원래대로 돌아갑니다')){ cb.checked=false; return; }
+  }else if(!confirm('홍보비 처리를 해제할까요? 수당단가가 원래대로 돌아갑니다.')){ cb.checked=true; return; }
+  cb.disabled=true;
+  try{
+    const r=await apiPost({action:'adminOrderPromo',password,orderNumber:no,promo:on,reason:String(reason||'').trim()});
+    if(!r.success) throw new Error(r.message||'처리 실패');
+    await fetchOrders(); renderOrders();
+    showMessage('orderMessage',r.message);
+  }catch(e){ cb.checked=!on; cb.disabled=false; showMessage('orderMessage','홍보비 처리 오류: '+e.message,true); }
 }
 async function saveOrderRow(btn){
   const tr = btn.closest('tr');
@@ -3310,6 +3332,7 @@ function renderMonthlyPl(r){
     row('매출이익',money(r.gross),line)+
     row(`파트너수당 <span class="muted">(확정 ${money(t.partnerConfirmed)} · 예상 ${money(t.partnerExpected)})</span>`,minus(t.partner))+
     row(`벤더수당 <span class="muted">(확정 ${money(t.vendorConfirmed)} · 예상 ${money(t.vendorExpected)})</span>`,minus(t.vendor))+
+    row(`홍보비 <span class="muted">(무상 발송 ${t.promoCount||0}건)</span>`,minus(t.promo||0))+
     row('광고비',minus(r.ad))+
     row('기타비용',minus(r.etc))+
     row('순이익',money(r.net),line+';font-size:17px;color:'+(r.net<0?'#c62828':'#1b5e20'))+
@@ -3322,6 +3345,7 @@ function renderMonthlyPl(r){
   const warn=[];
   if(r.lossProducts.length) warn.push(`<div class="notice error" style="display:block">⚠️ 손해 상품: ${r.lossProducts.map(p=>esc(p.productName)+' ('+money(p.net)+')').join(', ')}</div>`);
   if(r.missingCost.length) warn.push(`<div class="notice error" style="display:block">⚠️ 공급단가가 없어 원가 0원으로 계산된 상품: ${r.missingCost.map(p=>esc(p.productName)).join(', ')} — 위 「공급처별 상품·입고가」에서 단가를 등록해 주세요.</div>`);
+  if((r.promoList||[]).length) warn.push(`<div class="muted">🎁 홍보비 내역: ${r.promoList.map(p=>esc(p.name)+' · '+esc(p.productName)+' '+money(p.cost)+(p.reason?' ('+esc(p.reason)+')':'')).join(' / ')}</div>`);
   if(!all && !r.ad) warn.push('<div class="muted">※ 이번 달 광고비가 아직 입력되지 않았습니다.</div>');
   warn.push('<div class="muted">※ 예상 = 아직 배송완료 체크가 안 된 주문. 배송이 끝나면 확정으로 바뀝니다.</div>');
   $('plWarn').innerHTML=warn.join('');
