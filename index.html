@@ -231,13 +231,15 @@ main>.section-head{display:none}
 </head>
 <body>
 <a id="topBanner" class="top-banner" href="#products" hidden></a>
-<header><div class="header-in"><div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer"><img src="/logo-seal.png" alt="" class="logo-mark" width="40" height="40"><span>해남공구마켓<small>전국 생산자와 함께하는 농·수·축산물 공동구매</small></span></div><div class="search-wrap"><input id="productSearch" type="search" autocomplete="off" placeholder="상품 찾기 (키위, ㄱㄷ)" aria-label="상품 찾기" oninput="onProductSearch()" onfocus="onProductSearch()"><div id="searchSuggest" class="search-suggest"></div></div><div class="header-right"><button type="button" id="a2hsHead" class="a2hs-head" onclick="a2hsOpen()" hidden>📲 바로가기</button><a class="header-link lookup-link" href="#" onclick="event.preventDefault();openLookupModal()">주문조회</a><a class="header-link" href="#products">진행 공구 보기</a></div></div><nav id="catTabs" class="cat-tabs" aria-label="상품 카테고리"></nav></header>
+<header><div class="header-in"><div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer"><img src="/logo-seal.png" alt="" class="logo-mark" width="40" height="40"><span>해남공구마켓<small>전국 생산자와 함께하는 농·수·축산물 공동구매</small></span></div><div class="search-wrap"><input id="productSearch" type="search" autocomplete="off" placeholder="상품 찾기 (키위, ㄱㄷ)" aria-label="상품 찾기" oninput="onProductSearch()" onfocus="onProductSearch()"><div id="searchSuggest" class="search-suggest"></div></div><div class="header-right"><button type="button" id="a2hsHead" class="a2hs-head" onclick="a2hsOpen()" hidden>📲 바로가기</button><a class="header-link alert-link" href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAlertJoin('header')">🔔 공구 알림</a><a class="header-link lookup-link" href="#" onclick="event.preventDefault();openLookupModal()">주문조회</a><a class="header-link" href="#products">진행 공구 보기</a></div></div><nav id="catTabs" class="cat-tabs" aria-label="상품 카테고리"></nav></header>
 <div id="a2hsBar" class="a2hs-bar" hidden><img src="/icon-192.png" alt=""><div><b>해남공구마켓 바로가기</b><small>홈 화면에 추가하면 다음 공구도 한 번에!</small></div><button type="button" class="go" onclick="a2hsOpen()">추가하기</button><button type="button" class="x" onclick="a2hsLater()" aria-label="닫기">✕</button></div>
 <div id="a2hsModal" class="a2hs-modal" onclick="if(event.target===this)a2hsClose()"><div class="box"><button type="button" class="x" onclick="a2hsClose()" aria-label="닫기">✕</button><img src="/icon-192.png" alt="" class="ic"><h3>홈 화면에 바로가기 추가</h3><div id="a2hsGuide"></div></div></div>
 <div id="refBanner" class="ref-banner" hidden></div>
 <style>.ref-banner{background:#fff8e1;border-bottom:1px solid #f3dfa6;color:#6b4b00;text-align:center;padding:10px 14px;font-size:15px;font-weight:600}.ref-banner b{color:#17623f;font-weight:800}</style>
 <section class="hero"><div class="hero-in"><div><div class="eyebrow">HAENAM GROUP BUY MARKET</div><h1>전국 생산자의 좋은 상품을<br>함께 더 합리적으로</h1><p>농산물·수산물·축산물까지 전국 생산자가 직접 준비한 공동구매를 한곳에서 확인하세요.<br>남은 기간과 현재 주문 현황도 실시간으로 확인할 수 있습니다.</p></div><div class="hero-box"><strong>🌾 지금 진행 중인 공구</strong><span>상품마다 마감일과 현재 주문 현황이 표시됩니다. 마감 전에 주문해 주세요.</span></div></div></section>
 <div class="stats"><div class="stats-in"><div class="stat"><span>진행 중 공구</span><b id="activeCount">-</b></div><div class="stat"><span>전체 주문</span><b id="totalOrders">-</b></div><div class="stat"><span>등록 상품</span><b id="totalProducts">-</b></div></div></div>
+<div class="alert-bar" id="alertBar"><span>🔔 <b>새 공구 오픈·마감 소식</b>을 카톡으로 가장 먼저 받아보세요</span><a href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAlertJoin('bar')">다음 공구 알림받기</a></div>
+<style>.alert-bar{max-width:1180px;margin:14px auto 0;padding:12px 18px;background:#fff8d6;border:1px solid #f1df8f;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;color:#5b4a00;box-sizing:border-box}.alert-bar a{flex:none;background:#fee500;color:#191919;font-weight:800;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px}@media(max-width:1220px){.alert-bar{margin:14px 20px 0}}@media(max-width:600px){.alert-bar{margin:12px 14px 0;flex-direction:column;align-items:stretch;text-align:center;font-size:14px}}.modal-alert{display:inline-block;margin:6px 0 2px;font-size:13px;font-weight:700;color:#7a5b00;background:#fff8d6;border:1px solid #f1df8f;border-radius:999px;padding:6px 12px;text-decoration:none}.done-alert{display:block;margin-top:12px;background:#fee500;color:#191919;text-align:center;font-weight:800;padding:12px;border-radius:12px;text-decoration:none}</style>
 <main id="products"><div class="section-head"><div><div class="eyebrow">NOW OPEN</div><h2>진행 중인 공동구매</h2></div><p>상품을 눌러 주문과 결제계좌를 확인하세요.</p></div><div id="cardBanner" class="cbanner" hidden></div><div id="productGrid" class="grid"><div class="loading">공구상품을 불러오는 중입니다.</div></div>
 
 <section class="biz-sample" id="bizSample" hidden>
@@ -273,16 +275,16 @@ main>.section-head{display:none}
 </section>
 </main>
 <section class="ask-kakao" id="ask"><div class="ask-in">
- <img class="ask-qr" src="/qr-kakao.png?v=20261116" alt="카카오톡 문의방 QR코드" width="132" height="132">
- <div class="ask-tx"><b>궁금한 점은 카카오톡으로 물어보세요</b><span class="pc-only">휴대폰 카메라로 QR을 찍으면 해남공구 카톡 문의방이 열립니다.</span><small>여러 분이 함께 보는 방이에요. 주소·연락처는 올리지 말아 주세요.</small>
- <a class="ask-btn" href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAsk()">카카오톡으로 문의하기 ›</a></div>
+ <img class="ask-qr" src="/qr-kakao.png?v=20261116" alt="카카오톡 알림방 QR코드" width="132" height="132">
+ <div class="ask-tx"><b>새 공구 알림 · 문의는 카카오톡 알림방에서</b><span class="pc-only">휴대폰 카메라로 QR을 찍으면 해남공구마켓 알림방이 열립니다. 새 공구·마감·배송 소식을 가장 먼저 알려드려요.</span><small>여러 분이 함께 보는 방이에요. 주소·연락처는 올리지 말아 주세요.</small>
+ <a class="ask-btn" href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAsk()">카톡 알림방 입장 · 문의하기 ›</a></div>
 </div></section>
 <nav class="bottom-nav" aria-label="빠른 메뉴">
  <a href="#" onclick="event.preventDefault();window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
  <a href="#" onclick="event.preventDefault();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const i=document.getElementById('productSearch');if(i)i.focus()},300)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>검색</a>
  <a href="#reviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>후기</a>
  <a href="#" onclick="event.preventDefault();openLookupModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4"/><path d="M12 11v10"/></svg>주문조회</a>
- <a href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAsk()" class="nav-kakao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l4-2.4c.5.1 1 .1 1.5.1 4.9 0 9-3.1 9-7s-4.1-6.7-9-6.7z"/></svg>카톡문의</a>
+ <a href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAsk()" class="nav-kakao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l4-2.4c.5.1 1 .1 1.5.1 4.9 0 9-3.1 9-7s-4.1-6.7-9-6.7z"/></svg>알림·문의</a>
 </nav>
 <footer>
   <div>해남공구마켓 · 전국 생산자와 함께하는 농·수·축산물 공동구매</div>
@@ -360,7 +362,7 @@ main>.section-head{display:none}
   <div class="modal-body">
    <img id="modalImage" class="detail-img" alt="상품 이미지" style="display:none">
    <h2 id="modalProductName"></h2><div id="modalDescription" class="desc"></div>
-   <div id="modalNotice"></div><div class="price" id="modalPrice"></div><div id="optionSummary" style="display:none"></div><div id="modalTimer" class="timer"></div><button type="button" class="share-btn" onclick="shareProduct()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l4-2.4c.5.1 1 .1 1.5.1 4.9 0 9-3.1 9-7s-4.1-6.7-9-6.7z"/></svg>카카오톡으로 공유하기</button><div id="modalArrive" class="arrive-box" style="display:none"></div><div id="npayBox" class="npay-box" style="display:none"></div>
+   <div id="modalNotice"></div><div class="price" id="modalPrice"></div><div id="optionSummary" style="display:none"></div><div id="modalTimer" class="timer"></div><a id="modalAlert" class="modal-alert" href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAlertJoin('product')">🔔 마감·새 공구 알림 받기</a><button type="button" class="share-btn" onclick="shareProduct()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l4-2.4c.5.1 1 .1 1.5.1 4.9 0 9-3.1 9-7s-4.1-6.7-9-6.7z"/></svg>카카오톡으로 공유하기</button><div id="modalArrive" class="arrive-box" style="display:none"></div><div id="npayBox" class="npay-box" style="display:none"></div>
    <div id="detailBlocks" class="detail-blocks"></div>
    <div id="paymentBox" class="payment"></div>
    <div id="orderAmountBox" class="payment" style="display:none; margin-top:8px;">
@@ -543,7 +545,7 @@ if(BIZ_SITE){try{
   const lg=q('header .logo'); if(lg) lg.onclick=()=>{location.href='/biz/'};
   const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
   document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; } });
-  ['.hero','.stats','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
+  ['.hero','.stats','#alertBar','.alert-link','#ask','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
   const sh=q('#products .section-head'); if(sh) sh.style.display='none';
   const ft=q('footer > div'); if(ft) ft.innerHTML='해남공구마켓 업소용 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
   const st=document.createElement('style');
@@ -1327,6 +1329,7 @@ function openProduct(code){
  const p=products.find(x=>s(x.productCode)===s(code)); if(!p)return;
  if(p.linkUrl){window.location.href=p.linkUrl;return}
  currentProduct=p; formStartSent=false;
+ {const ma=document.getElementById('modalAlert'); if(ma) ma.style.display=(typeof isBiz==='function'&&isBiz(p))?'none':'';}
  const doneBox=document.getElementById('orderDoneBox'); if(doneBox)doneBox.style.display='none';
  try{trackProductView(p);}catch(err){console.log('상품조회 기록 오류:',err);}
  modalTitle.textContent='공동구매 주문';
@@ -1581,6 +1584,7 @@ document.querySelectorAll('.of-toggle').forEach(btn => btn.addEventListener('cli
   btn.textContent = body.classList.contains('open') ? '접기' : '자세히';
 }));
 
+function trackAlertJoin(where){try{if(window.trackOrderStep)window.trackOrderStep('alert_join_'+where,null)}catch(_){}}
 function showOrderDone(data, payload, total){
   const box = document.getElementById('orderDoneBox');
   const deadline = new Date(Date.now() + DEPOSIT_HOURS * 3600000);
@@ -1593,7 +1597,8 @@ function showOrderDone(data, payload, total){
     '입금 금액: <b>'+total.toLocaleString('ko-KR')+'원</b><br>' +
     '입금자명: <b>'+e(payload.depositorName)+'</b><br>' +
     '입금 기한: <b>'+e(deadlineText)+'까지</b><br>' +
-    '<span style="font-size:12px;color:#5f6b61">위 결제 안내의 계좌로 입금해 주세요. 주문 상태는 상품의 "주문현황 보기"에서 확인할 수 있습니다.</span>';
+    '<span style="font-size:12px;color:#5f6b61">위 결제 안내의 계좌로 입금해 주세요. 주문 상태는 상품의 "주문현황 보기"에서 확인할 수 있습니다.</span>' +
+    (payload.site==='biz' ? '' : '<a class="done-alert" href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAlertJoin(\'order_done\')">🔔 다음 공구 알림받기 (카톡 알림방)</a>');
   box.style.display = 'block';
   box.scrollIntoView({behavior:'smooth',block:'center'});
 }
