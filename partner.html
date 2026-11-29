@@ -831,8 +831,8 @@ function ppLinkPick(list, withBy){
 function ppMultiText(list, link){
   const lines = ['🌾 ' + ppHeader(), ''];
   list.forEach(p => {
-    const sale = Number(p.salePrice || 0), dl = promoDeadline(p);
-    lines.push(promoEmoji(p.productName) + ' ' + promoText_(p.productName) + (sale ? ' ' + sale.toLocaleString('ko-KR') + '원' : '') + (dl ? ' (' + dl + ')' : ''));
+    const sale = ppMinPrice(p), dl = promoDeadline(p);
+    lines.push(promoEmoji(p.productName) + ' ' + promoText_(p.productName) + (sale ? ' ' + sale.toLocaleString('ko-KR') + '원' + (ppHasOptions(p) ? '~' : '') : '') + (dl ? ' (' + dl + ')' : ''));
   });
   lines.push('', '산지에서 바로 보내는 공동구매 가격이에요.', '', '👇 상품 보고 주문하기', link);
   return lines.join('\n');
@@ -855,6 +855,8 @@ function ppRender(force){
 
 /* --- 2026-11-19 카톡 카드 상품 목록은 6글자 정도만 보여서 짧은 이름으로 (무게·개수 빼고, 길면 지역명 빼기) --- */
 function ppGroupOf(p){ try{ let b=p.detailBlocks; if(!Array.isArray(b)) b=JSON.parse(b||'[]'); const g=b.find(x=>String(x.value||'').startsWith('[[묶음]]')||x.type==='group'); return g?String(g.value).replace('[[묶음]]','').trim():''; }catch(_){ return ''; } }
+/* 2026-11-29 옵션 묶음은 가장 싼 옵션 가격으로 (예: 감귤 16,900원~) */
+function ppMinPrice(p){ const g=ppGroupOf(p); const own=Number(p.salePrice||0); if(!g) return own; const ps=ppProducts.filter(x=>ppGroupOf(x)===g).map(x=>Number(x.salePrice||0)).filter(v=>v>0); return ps.length?Math.min.apply(null,ps):own; }
 function ppHasOptions(p){ const g=ppGroupOf(p); return !!g && ppProducts.filter(x=>ppGroupOf(x)===g).length>1; }
 function ppShortName(p){
   let n=(ppGroupOf(p)||promoText_(p.productName)).replace(/\s*\d+(\.\d+)?\s*(kg|KG|Kg|g|개|과|팩|봉|박스|마리|종)(?![A-Za-z]).*$/,'').replace(/\s*(특품|선물세트)$/,'').trim();
@@ -1004,7 +1006,7 @@ async function sharePromoList(list, text, link){
           content: { title: '🌾 ' + ppHeader(), description: ppNote() || '산지에서 바로 보내는 공동구매 가격이에요',
             imageUrl: collage || promoImage(list[0].image, 'w800') || (MARKET_URL + 'share.png'), imageWidth: 800, imageHeight: 800, link: { mobileWebUrl: link, webUrl: link } },
           itemContent: { profileText: '해남공구마켓',
-            items: list.slice(0, 5).map(p => { const sale = Number(p.salePrice || 0); return { item: ppShortName(p), itemOp: sale ? sale.toLocaleString('ko-KR') + '원' + (ppHasOptions(p) ? '~' : '') : '가격 준비중' }; }) },
+            items: list.slice(0, 5).map(p => { const sale = ppMinPrice(p); return { item: ppShortName(p), itemOp: sale ? sale.toLocaleString('ko-KR') + '원' + (ppHasOptions(p) ? '~' : '') : '가격 준비중' }; }) },
           buttons: [{ title: list.length > 1 ? '상품 ' + list.length + '개 보기' : '상품 보기', link: { mobileWebUrl: link, webUrl: link } }]
         });
         return 'kakao';
