@@ -2065,8 +2065,9 @@ async function togglePromoOrder(cb){
   const o=orderCache.find(x=>orderNoOf(x)===no)||{};
   let reason='';
   if(on){
-    reason=prompt(`[${o.name||''} · ${o.productName||''}] 홍보비(무상)로 처리합니다.\n사유를 적어 주세요 (예: 품질 보상, 후기용, 거래처 샘플)`,'');
+    reason=prompt(`[${o.name||''} · ${o.productName||''}] 홍보비(무상)로 처리합니다.\n\n※ 비밀번호가 아니라 '사유'를 적는 칸입니다.\n사유를 적어 주세요 (예: 품질 보상, 후기용, 거래처 샘플)`,'');
     if(reason===null){ cb.checked=false; return; }
+    if(String(reason).trim()&&String(reason).trim()===String(password).trim()){ alert('비밀번호가 입력되었습니다. 사유(예: 품질 보상)를 적어 주세요.'); cb.checked=false; return; }
     if(!confirm('이 주문을 홍보비로 처리할까요?\n\n· 매출에서 빠집니다\n· 파트너수당·벤더수당이 0원이 됩니다\n· 상품원가·택배비는 「홍보비」로 잡힙니다\n· 체크를 풀면 원래대로 돌아갑니다')){ cb.checked=false; return; }
   }else if(!confirm('홍보비 처리를 해제할까요? 수당단가가 원래대로 돌아갑니다.')){ cb.checked=true; return; }
   cb.disabled=true;
