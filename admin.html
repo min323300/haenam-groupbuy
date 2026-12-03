@@ -434,6 +434,17 @@ async function saveSupplierApplication(btn){
       <button class="secondary" type="button" onclick="loadPurchaseFormData()">상품·공급처 불러오기</button>
     </div>
 
+    <!-- 2026-12-04 업체별 지급할 금액 -->
+    <details id="spayBox" open style="margin-top:14px;border:2px solid #cfe0f0;border-radius:12px;padding:10px 14px;background:#f7fbff">
+      <summary style="font-weight:800;cursor:pointer;font-size:16px">🏭 업체별 지급할 금액 <span class="muted" style="font-weight:400">(발송됐는데 아직 물대금을 안 보낸 주문)</span></summary>
+      <div class="toolbar" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+        <button type="button" class="primary" onclick="loadSupplierPayables()">불러오기</button>
+        <span class="muted">업체가 송장을 등록하거나 배송완료가 체크되면 여기에 자동으로 모입니다. 이체한 뒤 「지급완료 처리」를 누르면 매입관리에 자동 기록돼요.</span>
+      </div>
+      <div id="spayMsg" class="notice" style="display:none"></div>
+      <div id="spayList" style="margin-top:8px"></div>
+    </details>
+
     <!-- 2026-11-29 월별 손익 · 실장 성과급 -->
     <details id="plBox" open style="margin-top:14px;border:2px solid #f0d9a8;border-radius:12px;padding:10px 14px;background:#fffcf4">
       <summary style="font-weight:800;cursor:pointer;font-size:16px">📊 월별 손익 · 실장 성과급 <span class="muted" style="font-weight:400">(월을 고르고 「조회」를 누르세요)</span></summary>
@@ -3310,6 +3321,57 @@ function todayYmd(){
   return `${y}-${m}-${day}`;
 }
 
+/* ---------- 업체별 지급할 금액 (2026-12-04) ---------- */
+let spayData=null;
+async function loadSupplierPayables(){
+  try{
+    const password=plPw(); if(!password) throw new Error('관리자 비밀번호를 입력해 주세요.');
+    showMessage('spayMsg','불러오는 중입니다...');
+    const res=await apiGet({action:'adminSupplierPayables',password});
+    if(!res.success) throw new Error(res.message||'불러오기 실패');
+    spayData=res; renderSupplierPayables(); $('spayMsg').style.display='none';
+  }catch(e){ showMessage('spayMsg',e.message,true); }
+}
+function spayDate(d){ return d? d.slice(5).replace('-','/') : '-'; }
+function renderSupplierPayables(){
+  const gs=(spayData&&spayData.groups)||[];
+  if(!gs.length){ $('spayList').innerHTML='<div class="notice" style="display:block">✅ 지금 지급할 물대금이 없습니다.</div>'; return; }
+  const today=new Date(); const td=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  $('spayList').innerHTML=`<div style="font-weight:800;margin-bottom:6px">전체 ${money(spayData.total)} · ${gs.length}곳</div>`+gs.map((g,gi)=>{
+    const none=g.supplier==='(공급처 미지정)';
+    return `<div style="border:1px solid #dbe6ef;border-radius:10px;background:#fff;padding:10px 12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <b style="font-size:16px">${esc(g.supplier)}</b>
+        <span><span class="muted">${g.orders.length}건 · ${g.boxes}박스</span> <b id="spayTot${gi}" style="font-size:17px;color:#0b5394">${money(g.total)}</b></span>
+      </div>
+      <div class="table-wrap" style="margin-top:6px"><table style="min-width:0;width:100%"><thead><tr><th style="width:30px"><input type="checkbox" checked onchange="spayAll(${gi},this.checked)"></th><th>발송</th><th>받는분</th><th>상품</th><th>수량</th><th>단가+택배</th><th>금액</th></tr></thead><tbody>
+      ${g.orders.map((o,oi)=>`<tr><td><input type="checkbox" class="spay-c${gi}" data-i="${oi}" checked onchange="spayRecalc(${gi})"></td><td>${spayDate(o.shipDate)}</td><td>${esc(o.name)}</td><td class="left">${esc(o.productName)}${o.noPrice?' <span style="color:#c62828">(단가없음)</span>':''}</td><td>${o.qty}</td><td>${money(o.unitPrice)}+${money(o.shippingPerBox)}</td><td><b>${money(o.amount)}</b></td></tr>`).join('')}
+      </tbody></table></div>
+      ${none?'<div class="notice error" style="display:block">⚠️ 공급처가 정해지지 않은 상품입니다. 아래 「공급처별 상품·입고가」에서 공급처를 먼저 정해 주세요.</div>':`
+      <div class="toolbar" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+        <label class="muted">지급일</label><input id="spayDate${gi}" type="date" value="${td}" style="max-width:150px">
+        <label class="muted">이체수수료</label><input id="spayFee${gi}" inputmode="numeric" placeholder="0" style="max-width:90px">
+        <input id="spayMemo${gi}" placeholder="메모 (예: 기업은행 메이커 이체)" style="flex:1;min-width:180px">
+        <button type="button" class="primary" onclick="settleSupplier(${gi},this)">지급완료 처리</button>
+      </div>`}
+    </div>`;}).join('');
+}
+function spayAll(gi,on){ document.querySelectorAll('.spay-c'+gi).forEach(c=>c.checked=on); spayRecalc(gi); }
+function spayPicked(gi){ const g=spayData.groups[gi]; return [...document.querySelectorAll('.spay-c'+gi)].filter(c=>c.checked).map(c=>g.orders[Number(c.dataset.i)]); }
+function spayRecalc(gi){ const t=spayPicked(gi).reduce((s,o)=>s+o.amount,0); $('spayTot'+gi).textContent=money(t); }
+async function settleSupplier(gi,btn){
+  try{
+    const g=spayData.groups[gi]; const picked=spayPicked(gi);
+    if(!picked.length) throw new Error('지급할 주문을 하나 이상 골라 주세요.');
+    const fee=Number(String($('spayFee'+gi).value||'0').replace(/[^0-9]/g,''))||0;
+    const sum=picked.reduce((s,o)=>s+o.amount,0);
+    if(!confirm(`${g.supplier}에 물대금 ${money(sum)}${fee?` (+ 이체수수료 ${money(fee)})`:''}을 보낸 것으로 기록할까요?\n\n· ${picked.length}건이 목록에서 빠지고\n· 매입관리에 「지급완료」로 자동 기록됩니다.`)) return;
+    btn.disabled=true; btn.textContent='처리 중...';
+    const res=await apiPost({action:'adminSupplierPaySettle',password:plPw(),supplier:g.supplier,orderNos:picked.map(o=>o.orderNo),fee,memo:$('spayMemo'+gi).value,payDate:$('spayDate'+gi).value});
+    if(!res.success) throw new Error(res.message||'처리 실패');
+    await loadSupplierPayables(); showMessage('spayMsg','✅ '+res.message);
+  }catch(e){ showMessage('spayMsg',e.message,true); if(btn){btn.disabled=false;btn.textContent='지급완료 처리';} }
+}
 /* ---------- 월별 손익 · 실장 성과급 (2026-11-29) ---------- */
 let plLast=null;
 function plPw(){ return ($('purchaseAdminPassword').value||'').trim() || adminPw(); }
