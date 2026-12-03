@@ -226,6 +226,7 @@ main>.section-head{display:none}
 @keyframes cbIn{from{opacity:.25;transform:translateX(10px)}to{opacity:1;transform:none}}
 .cb-card.anim{animation:cbIn .35s ease}
 @media (prefers-reduced-motion: reduce){.cb-card.anim{animation:none}}
+.ord-ov{position:fixed;inset:0;z-index:9999;background:rgba(20,40,28,.55);display:none;align-items:center;justify-content:center;padding:20px}.ord-ov.on{display:flex}.ord-ov-box{background:#fff;border-radius:18px;padding:28px 26px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}.ord-spin{width:54px;height:54px;border:6px solid #e3efe7;border-top-color:#17623f;border-radius:50%;margin:0 auto 16px;animation:ordspin .9s linear infinite}@keyframes ordspin{to{transform:rotate(360deg)}}.ord-ov-t{font-size:19px;font-weight:800;color:#17623f;margin-bottom:6px}.ord-ov-s{font-size:14px;color:#5f6b61;line-height:1.5}.ord-ok{width:58px;height:58px;border-radius:50%;background:#17623f;color:#fff;font-size:34px;line-height:58px;margin:0 auto 14px;animation:ordpop .3s ease-out}@keyframes ordpop{from{transform:scale(.4)}to{transform:scale(1)}}.ord-bar{height:6px;background:#e3efe7;border-radius:3px;overflow:hidden;margin-top:14px}.ord-bar i{display:block;height:100%;width:0;background:#17623f;transition:width .5s}
 </style>
 <link rel="preconnect" href="https://drive.google.com"><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 </head>
@@ -293,6 +294,7 @@ main>.section-head{display:none}
   <!--SEO-LIST-START--><nav class="seo-list" aria-label="공동구매 상품"><b>공동구매 상품</b> <a href="/p/P-20261124200001-217.html">남해안 생물 피꼬막</a> · <a href="/p/P-20261128114501-215.html">제주 노지감귤</a> · <a href="/p/P-20261127213001-412.html">벌교 새꼬막</a> · <a href="/p/P-20261120170001-311.html">홍가리비</a> · <a href="/p/P-20261125210501-118.html">남해안 생굴무침</a> · <a href="/p/P-20261023175212-432.html">해남절임배추</a> · <a href="/p/P-20261121235001-573.html">꽁치과메기</a> · <a href="/p/P-20261110235320-768.html">해남골드키위</a> · <a href="/p/P-20261124210501-641.html">꽁치과메기 야채세트</a> · <a href="/p/P-20261120184001-905.html">손질 갑오징어</a> · <a href="/p/P-20261120192501-836.html">순살갈치</a> · <a href="/p/P-20261029134408-654.html">해남고구마</a> · <a href="/p/P-20261121083101-742.html">곱창김</a> · <a href="/p/P-20261122164501-779.html">해남 흰다리새우</a> · <a href="/p/P-20261122204501-114.html">수제떡갈비 선물세트</a> · <a href="/p/P-20261122211501-427.html">한돈 수제 함박스테이크</a> · <a href="/p/P-20261120191601-163.html">킹크랩 2.5kg</a> · <a href="/p/P-20261120191901-571.html">대게</a> · <a href="/p/P-20261115160022-362.html">참두릅</a> · <a href="/p/P-20261115170659-606.html">LA갈비선물세트</a> · <a href="/p/P-20261115170801-921.html">갈비살</a> · <a href="/p/">전체 상품 보기</a></nav><!--SEO-LIST-END-->
 </footer>
 
+<div id="orderOverlay" class="ord-ov" role="alertdialog" aria-live="assertive" aria-label="주문 접수 중"><div class="ord-ov-box"><div id="ordOvIcon" class="ord-spin"></div><div id="ordOvTitle" class="ord-ov-t">주문을 접수하고 있어요</div><div id="ordOvSub" class="ord-ov-s">창을 닫거나 새로고침하지 마세요</div><div class="ord-bar"><i id="ordOvBar"></i></div></div></div>
 <div id="lookupModal" class="modal" onclick="if(event.target===this)closeLookupModal()">
  <div class="modal-card" style="max-width:520px">
   <div class="modal-top"><strong>내 주문 조회</strong><button class="close" type="button" onclick="closeLookupModal()">×</button></div>
@@ -1328,7 +1330,7 @@ function clearSavedBuyers(){
 function openProduct(code){
  const p=products.find(x=>s(x.productCode)===s(code)); if(!p)return;
  if(p.linkUrl){window.location.href=p.linkUrl;return}
- currentProduct=p; formStartSent=false;
+ currentProduct=p; formStartSent=false; warmApi();
  {const ma=document.getElementById('modalAlert'); if(ma) ma.style.display=(typeof isBiz==='function'&&isBiz(p))?'none':'';}
  const doneBox=document.getElementById('orderDoneBox'); if(doneBox)doneBox.style.display='none';
  try{trackProductView(p);}catch(err){console.log('상품조회 기록 오류:',err);}
@@ -1612,6 +1614,31 @@ function resetOrderFormExtras(){
   syncDepositor();
 }
 
+/* 2026-12-04 주문 접수 로딩 표시 · 서버 미리 깨우기 · 중복 주문 방지 */
+let _ordOvTimers=[];
+function orderOverlayShow(){
+  const ov=document.getElementById('orderOverlay'); if(!ov) return;
+  document.getElementById('ordOvIcon').className='ord-spin'; document.getElementById('ordOvIcon').textContent='';
+  document.getElementById('ordOvTitle').textContent='주문을 접수하고 있어요';
+  document.getElementById('ordOvSub').textContent='창을 닫거나 새로고침하지 마세요';
+  const bar=document.getElementById('ordOvBar'); bar.style.transition='none'; bar.style.width='0'; void bar.offsetWidth; bar.style.transition='width 8s ease-out'; bar.style.width='85%';
+  ov.classList.add('on');
+  _ordOvTimers.forEach(clearTimeout); _ordOvTimers=[
+    setTimeout(()=>{document.getElementById('ordOvSub').textContent='조금만 더 기다려 주세요. 거의 다 됐어요!';},5000),
+    setTimeout(()=>{document.getElementById('ordOvSub').textContent='연결이 조금 느려요. 접수 중이니 그대로 기다려 주세요.';},12000)
+  ];
+}
+function orderOverlayDone(cb){
+  _ordOvTimers.forEach(clearTimeout); _ordOvTimers=[];
+  const ic=document.getElementById('ordOvIcon'); ic.className='ord-ok'; ic.textContent='✓';
+  document.getElementById('ordOvTitle').textContent='주문 완료!';
+  document.getElementById('ordOvSub').textContent='입금 안내를 보여 드릴게요';
+  const bar=document.getElementById('ordOvBar'); bar.style.transition='width .3s'; bar.style.width='100%';
+  setTimeout(()=>{orderOverlayHide(); if(cb) cb();},1300);
+}
+function orderOverlayHide(){ _ordOvTimers.forEach(clearTimeout); _ordOvTimers=[]; const ov=document.getElementById('orderOverlay'); if(ov) ov.classList.remove('on'); }
+let _apiWarmAt=0;
+function warmApi(){ const now=Date.now(); if(now-_apiWarmAt<240000) return; _apiWarmAt=now; try{ fetch(API_URL+'?action=ping',{cache:'no-store'}).catch(()=>{}); }catch(_){} }
 orderForm.addEventListener('submit',async ev=>{
  ev.preventDefault(); if(!currentProduct)return;
  if(stateOf(currentProduct)!=='판매중'){showMsg('현재 주문할 수 없는 상품입니다.',true);return}
@@ -1638,6 +1665,7 @@ orderForm.addEventListener('submit',async ev=>{
  }
 
  orderButton.disabled=true;orderButton.textContent='주문 접수 중...';
+ orderOverlayShow();
  document.getElementById('orderDoneBox').style.display='none';
  try{
   const utm = getStoredUtm();
@@ -1666,8 +1694,11 @@ orderForm.addEventListener('submit',async ev=>{
 };
   const total = Number(currentProduct.salePrice || 0) * Number(payload.qty || 1);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-  const data=await r.json(); if(data.success===false)throw new Error(data.message||'주문 접수 실패');
+  let data;
+  try{ data=await r.json(); }catch(_){ const ne=new Error('응답 확인 실패'); ne.maybeSaved=true; throw ne; }
+  if(data.success===false)throw new Error(data.message||'주문 접수 실패');
   showMsg('주문이 정상적으로 접수되었습니다. 결제 안내에 따라 입금해 주세요.',false);
+  await new Promise(res=>orderOverlayDone(res));
   showOrderDone(data, payload, total);
   // 현금영수증 신청 (주문 접수 후 따로 저장 — 실패해도 주문은 그대로)
   if(total >= CASH_RECEIPT_MIN){
@@ -1685,7 +1716,14 @@ orderForm.addEventListener('submit',async ev=>{
   trackOrderEvent('order_submit');
   rememberBuyer();
   orderForm.reset(); try{renderSavedBuyers()}catch(_){} resetOrderFormExtras(); currentProduct.orderCount=Number(currentProduct.orderCount||0)+1; renderProducts();
- }catch(err){showMsg('주문 오류: '+err.message,true)}
+ }catch(err){
+  orderOverlayHide();
+  const net = err && (err.maybeSaved || err.name==='TypeError' || /fetch|network|Load failed/i.test(String(err.message||'')));
+  if(net){
+    msg.innerHTML='⚠️ 연결이 끊겨 접수 결과를 확인하지 못했어요. <b>주문이 이미 접수됐을 수 있으니</b> 다시 누르기 전에 <a href="#" onclick="event.preventDefault();openLookupModal()" style="color:#17623f;font-weight:800;text-decoration:underline">주문조회</a>에서 먼저 확인해 주세요.';
+    msg.className='msg err';
+  } else showMsg('주문 오류: '+err.message,true);
+ }
  finally{orderButton.disabled=false;orderButton.textContent='공동구매 주문하기'}
 });
 reviewForm.addEventListener('submit',async ev=>{
