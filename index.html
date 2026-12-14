@@ -1073,7 +1073,7 @@ function tick(){
  if(currentProduct&&!isBiz(currentProduct))document.getElementById('modalTimer').textContent=remainText(currentProduct);
 }
 // 관리자 저장 스크립트가 '글' 블록만 남기므로 특수 블록은 [[표시]]를 붙인 글로 저장됩니다.
-const BLOCK_MARKERS={cardDesc:'[[카드설명]]',priceNote:'[[가격옆문구]]',seoTitle:'[[검색제목]]',fold:'[[접기]]',group:'[[묶음]]',optionLabel:'[[옵션명]]',displayOrder:'[[순서]]',video:'[[움짤]]',npay:'[[네이버페이]]',category:'[[카테고리]]',gift:'[[선물]]',bizSpec:'[[업소용정보]]'};
+const BLOCK_MARKERS={cardDesc:'[[카드설명]]',priceNote:'[[가격옆문구]]',seoTitle:'[[검색제목]]',fold:'[[접기]]',group:'[[묶음]]',optionLabel:'[[옵션명]]',displayOrder:'[[순서]]',video:'[[움짤]]',npay:'[[네이버페이]]',cutoff:'[[주문마감]]',category:'[[카테고리]]',gift:'[[선물]]',bizSpec:'[[업소용정보]]'};
 function decodeDetailBlock(b){
  if(b&&s(b.type).toLowerCase()==='text'){
   const v=s(b.value||b.text||b.content);
@@ -1208,11 +1208,17 @@ function showOrderForm(){
 // 예) 20일 도착 → 18일 18:00까지 보이고, 그 뒤에는 목록에서 사라짐
 const DELIVERY_LEAD_DAYS=2, DELIVERY_CUTOFF_HOUR=18;
 function parseYmd(v){const m=String(v||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null}
-function deliveryOrderDeadline(x){const t=new Date(x);t.setDate(t.getDate()-DELIVERY_LEAD_DAYS);t.setHours(DELIVERY_CUTOFF_HOUR,0,0,0);return t}
+// 상품별 주문 마감: 상세페이지 글 블록 [[주문마감]]일수|시각 (예: 1|10 = 도착 전날 오전 10시까지 주문 → 그날 출고). 없으면 기본(2일 전 18시)
+function cutoffOf(p){
+ const v=p?(productMeta(p,'cutoff')||siblingsOf(p).map(x=>productMeta(x,'cutoff')).find(Boolean)||''):'';
+ const m=/^(\d+)\s*\|\s*(\d+)$/.exec(v);
+ return m?{days:Number(m[1]),hour:Number(m[2])}:{days:DELIVERY_LEAD_DAYS,hour:DELIVERY_CUTOFF_HOUR};
+}
+function deliveryOrderDeadline(x,p){const c=cutoffOf(p);const t=new Date(x);t.setDate(t.getDate()-c.days);t.setHours(c.hour,0,0,0);return t}
 function upcomingDeliveryDates(p){
  if(!p||p.deliveryDateEnabled!=='사용'||!Array.isArray(p.deliveryDates))return [];
  const now=Date.now();
- return p.deliveryDates.filter(d=>{const x=parseYmd(d);return x&&now<deliveryOrderDeadline(x).getTime()});
+ return p.deliveryDates.filter(d=>{const x=parseYmd(d);return x&&now<deliveryOrderDeadline(x,p).getTime()});
 }
 function deliveryLabel(d){const x=parseYmd(d);if(!x)return s(d);return (x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')'}
 function renderArriveBox(dates){
