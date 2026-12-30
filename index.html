@@ -328,9 +328,10 @@ main>.section-head{display:none}
     <label>통화 편한 시간</label><select id="smCallTime" required><option value="">선택해 주세요</option><option>오전 (9~11시)</option><option>오후 (14~17시)</option><option>저녁 (장사 끝난 뒤)</option><option>아무 때나</option></select>
     <label>한 달 사용량 <span style="font-weight:400;color:#888">(대략, 선택)</span></label><select id="smQty"><option value="">모르겠어요</option><option>1,000개 미만</option><option>1,000~3,000개</option><option>3,000~10,000개</option><option>10,000개 이상</option></select>
     <label>요청사항 <span style="font-weight:400;color:#888">(선택)</span></label><textarea id="smMemo" maxlength="300" placeholder="지금 쓰는 용기 크기·재질, 원하는 단가 등을 적어 주시면 더 정확히 골라 드려요."></textarea>
+    <label>사업자등록증 사진 <span style="font-weight:400;color:#888">(선택)</span></label><input id="smLicense" type="file" accept="image/*"><div class="biz-hint">지금 올려 두시면 첫 주문 때 다시 올리지 않으셔도 돼요. 담당 직원만 확인합니다.</div>
     <input id="smWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
     <div class="sample-agree">
-     <label><input type="checkbox" id="smPrivacy"><span>[필수] 개인정보 수집·이용 동의<small>수집 항목: 상호, 업종, 성함, 연락처, 주소 · 목적: 샘플 발송과 상담 · 보관: 상담 종료 후 1년</small></span></label>
+     <label><input type="checkbox" id="smPrivacy"><span>[필수] 개인정보 수집·이용 동의<small>수집 항목: 상호, 업종, 성함, 연락처, 주소, (올리신 경우) 사업자등록증에 적힌 정보 · 목적: 샘플 발송과 상담, 거래처 확인 · 보관: 상담 종료 후 1년</small></span></label>
      <label><input type="checkbox" id="smMarketing"><span>[선택] 신상품·할인 소식 문자·카톡 수신 동의<small>동의하지 않아도 샘플은 받으실 수 있어요. 언제든 수신 거부할 수 있어요.</small></span></label>
     </div>
     <button class="sample-submit" type="submit" id="smBtn">샘플 신청하기</button>
@@ -380,6 +381,12 @@ main>.section-head{display:none}
 </div>
    <form id="orderForm" autocomplete="on">
     <div id="savedBuyerBox" class="sb-box" style="display:none"></div>
+    <div id="bizOrderBox" style="display:none">
+     <label>상호 (가게 이름)</label><input id="bizCompany" maxlength="40" placeholder="예: 해남반점" autocomplete="organization">
+     <label>사업자등록증 사진 <span style="font-weight:400;color:#888">(첫 주문 때 한 번만)</span></label><input id="bizLicense" type="file" accept="image/*">
+     <div class="biz-hint">휴대폰으로 찍어 올려 주세요. 담당 직원만 확인하며, 이미 올리신 거래처는 비워 두셔도 됩니다.</div>
+     <label>사업자등록번호 <span style="font-weight:400;color:#888">(선택)</span></label><input id="bizNo" type="text" inputmode="numeric" maxlength="12" placeholder="000-00-00000">
+    </div>
     <label>성함</label><input id="name" name="name" required autocomplete="name">
     <label>연락처</label><input id="phone" name="tel" type="tel" required placeholder="010-0000-0000" autocomplete="tel" inputmode="numeric">
     <div id="phoneError" class="of-error">연락처를 010-0000-0000 형식으로 입력해 주세요.</div>
@@ -538,6 +545,9 @@ main>.section-head{display:none}
 const API_URL = 'https://script.google.com/macros/s/AKfycbz9-pk6kkPk01Lh11agNKxeV1Gjo_kzAPYOXyJ9kXUVY7r8t3ptrLurCjOwdTf31f00ug/exec';
 /* 2026-11-29 업소용 용기 전용 가게: haenamgonggu.kr/biz (농수산물과 분리) */
 const BIZ_SITE=(()=>{try{return new URLSearchParams(location.search).get('site')==='biz'||/^\/biz(\/|$)/.test(location.pathname)}catch(_){return false}})();
+/* 2026-12-30 업소용은 상품·샘플·주문·주문조회를 별도 구글시트('업소용 용기 관리')에 저장. 공구마켓은 API_URL 그대로 */
+const BIZ_API_URL='https://script.google.com/macros/s/AKfycbyRgH-OFZW0FDn7lmcXTIXF0-QZzFcFDTRwIJj_HpvVoyVuqHF7CPJG2k4yOsWWSorJsA/exec';
+const SHOP_API_URL=BIZ_SITE?BIZ_API_URL:API_URL;
 if(BIZ_SITE){try{const u=new URL(location.href);u.searchParams.delete('site');u.searchParams.delete('cat');history.replaceState(null,'','/biz/'+u.search+u.hash);}catch(_){}}
 if(BIZ_SITE){try{
   document.title='해남공구마켓 업소용 | 식당·배달 포장용기';
@@ -548,23 +558,29 @@ if(BIZ_SITE){try{
   const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
   document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; } });
   ['.hero','.stats','#alertBar','.alert-link','#ask','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
+  q('#bizOrderBox').style.display='block'; q('#orderButton').textContent='주문하기'; q('#taxCompany').style.display='none';
+  document.querySelectorAll('#qty option').forEach(o=>{o.textContent=o.value+'박스'});
+  q('#consentPrivacyBody tr td').textContent='상호, 성함, 연락처, 입금자명, 배송 주소, 요청사항, 사업자등록증에 적힌 정보(사업자등록번호, 대표자 성명·생년월일, 사업장 주소 등)';
+  document.querySelectorAll('#consentPrivacyBody tr td')[1].textContent='주문 접수, 거래처 확인, 세금계산서 발행, 입금 확인, 상품 배송, 주문 관련 안내 및 고객 상담';
+  document.querySelectorAll('.of-notice li').forEach(li=>{ if(/신선 농수산물/.test(li.textContent)) li.innerHTML='교환·반품은 <b>보내시기 전에 고객센터(010-5478-5289)로 먼저 연락</b>해 주세요.'; });
   const sh=q('#products .section-head'); if(sh) sh.style.display='none';
   const ft=q('footer > div'); if(ft) ft.innerHTML='해남공구마켓 업소용 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
   const st=document.createElement('style');
-  st.textContent='.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}';
+  st.textContent='.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}.biz-hint{font-size:13px;color:#5f6b61;margin:4px 0 10px;line-height:1.5}#bizOrderBox{padding:4px 14px 12px;margin-bottom:12px;background:#f3f6fb;border:1px solid #d5deeb;border-radius:12px}';
   document.head.appendChild(st);
 }catch(_){}}
 
 // 파트너 전용 URL 추적
 // 시범 운영 기준: 마지막으로 클릭한 유효 형식의 파트너 ref를 30일간 보관합니다.
-const PARTNER_REF_KEY = 'haenamPartnerRef';
-const PARTNER_REF_TIME_KEY = 'haenamPartnerRefTime';
+// 업소용(/biz)은 라이더·팀장 코드(RD-0001)를 따로 보관해 공구마켓 파트너와 섞이지 않게 합니다.
+const PARTNER_REF_KEY = BIZ_SITE ? 'haenamBizRef' : 'haenamPartnerRef';
+const PARTNER_REF_TIME_KEY = BIZ_SITE ? 'haenamBizRefTime' : 'haenamPartnerRefTime';
 const PARTNER_REF_DAYS = 30;
 
 function capturePartnerRef(){
   const params = new URLSearchParams(location.search);
   const ref = String(params.get('ref') || '').trim().toUpperCase();
-  if (/^PT-\d{4,}(-\d{2,})?$/.test(ref)) {
+  if ((BIZ_SITE ? /^RD-\d{4,}$/ : /^PT-\d{4,}(-\d{2,})?$/).test(ref)) {
     localStorage.setItem(PARTNER_REF_KEY, ref);
     localStorage.setItem(PARTNER_REF_TIME_KEY, String(Date.now()));
   }
@@ -670,6 +686,15 @@ function fillReviewProducts(){
 function openReviewModal(){fillReviewProducts();reviewModal.classList.add('open');document.body.style.overflow='hidden'}
 function closeReviewModal(){reviewModal.classList.remove('open');document.body.style.overflow=''}
 function reviewBackdropClose(ev){if(ev.target.id==='reviewModal')closeReviewModal()}
+/* 2026-12-30 사업자등록증 사진: 휴대폰에서 줄여서 보냄 (긴 변 1800px) */
+async function licensePhoto(file){
+ if(!file) return '';
+ let bmp; try{ bmp=await createImageBitmap(file); }catch(_){ throw new Error('사진을 읽지 못했습니다. JPG나 PNG 사진으로 올려 주세요.'); }
+ const k=Math.min(1,1800/Math.max(bmp.width,bmp.height)), c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(bmp.width*k)); c.height=Math.max(1,Math.round(bmp.height*k));
+ const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.85);
+}
 /* 2026-11-29 업소용 무료 샘플 신청 */
 function openSampleModal(){
  const box=document.getElementById('smKinds');
@@ -694,8 +719,9 @@ document.getElementById('sampleForm').addEventListener('submit',async ev=>{
   if(!document.getElementById('smPrivacy').checked)throw new Error('개인정보 수집·이용에 동의해 주세요.');
   const kinds=[...document.querySelectorAll('#smKinds input:checked')].map(x=>x.value);
   btn.disabled=true;btn.textContent='신청 중...';msg.className='msg ok';msg.textContent='신청을 보내고 있습니다.';
-  const payload={action:'bizSampleAdd',companyName:v('smCompany'),bizType:v('smType'),name:v('smName'),phone:v('smPhone'),address:'['+v('smZip')+'] '+v('smAddrBase')+' '+v('smAddrDetail'),kinds:kinds.join(', '),monthlyQty:v('smQty'),callTime:v('smCallTime'),memo:v('smMemo'),privacyAgreed:true,marketingAgreed:document.getElementById('smMarketing').checked,website:v('smWebsite')};
-  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const payload={action:'bizSampleAdd',companyName:v('smCompany'),bizType:v('smType'),name:v('smName'),phone:v('smPhone'),address:'['+v('smZip')+'] '+v('smAddrBase')+' '+v('smAddrDetail'),kinds:kinds.join(', '),monthlyQty:v('smQty'),callTime:v('smCallTime'),memo:v('smMemo'),privacyAgreed:true,marketingAgreed:document.getElementById('smMarketing').checked,website:v('smWebsite'),partnerCode:getPartnerRef()};
+  const lic=document.getElementById('smLicense').files[0]; if(lic) payload.licenseImage=await licensePhoto(lic);
+  const r=await fetch(SHOP_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
   const d=await r.json(); if(!d||d.success===false)throw new Error((d&&d.message)||'신청을 보내지 못했습니다.');
   msg.className='msg ok';msg.textContent='✅ 신청이 접수됐어요! 1~2일 안에 담당자가 전화드릴게요. (샘플 무료 · 택배비 착불)';
   document.getElementById('sampleForm').reset();
@@ -772,7 +798,7 @@ function duration(ms){
  return (d?d+'일 ':'')+String(h).padStart(2,'0')+'시간 '+String(m).padStart(2,'0')+'분 '+String(ss).padStart(2,'0')+'초';
 }
 // 마지막으로 받은 상품 목록을 기억해 두었다가 다음 방문 때 바로 보여주고, 뒤에서 최신 정보로 바꿉니다.
-const PRODUCTS_LOCAL_KEY='haenamProductsCache_v1';
+const PRODUCTS_LOCAL_KEY=BIZ_SITE?'haenamBizProductsCache_v1':'haenamProductsCache_v1';
 // 광고 바로가기: 주소에 ?product=상품코드 가 있으면 그 상품 주문창을 한 번 자동으로 엽니다.
 // 예) https://haenamgonggu.kr/?product=P-20261023175212-432&utm_source=daangn...
 let deepLinkDone=false;
@@ -794,7 +820,7 @@ async function loadProducts(){
   }
  }catch(_){}
  try{
-  const r=await fetch(API_URL+'?action=products&t='+Date.now());
+  const r=await fetch(SHOP_API_URL+'?action=products&t='+Date.now());
   const data=await r.json();
   if(data.success===false)throw new Error(data.message||'상품 조회 실패');
   products=Array.isArray(data.products)?data.products:[];
@@ -924,7 +950,7 @@ const BIZ_CAT='업소용 용기';
 const BIZ_SUBS=['탕·찜·면용기','도시락용기','반찬·샐러드용기','소스·국·밥용기','회·초밥용기','카페·음료','수저·일회용품','실링용기','농수산물 포장'];
 // 업소용 정보: [[업소용정보]]입수=400;사이즈=Ø195×85mm;재질=PP;배송비=4700 (배송비 0 또는 빈칸 = 포함)
 function bizSpecOf(p){const raw=[p,leaderOf(p)].concat(siblingsOf(p)).map(x=>productMeta(x,'bizSpec')).find(Boolean)||'';const o={};raw.split(/[;\n]/).forEach(t=>{const i=t.indexOf('=');if(i>0)o[t.slice(0,i).trim()]=t.slice(i+1).trim()});if(p&&productMeta(p,'bizSpec')){const own={};productMeta(p,'bizSpec').split(/[;\n]/).forEach(t=>{const i=t.indexOf('=');if(i>0)own[t.slice(0,i).trim()]=t.slice(i+1).trim()});Object.assign(o,own)}return o;}
-function bizSpecHtml(p,big){const o=bizSpecOf(p),n=Number(String(o['입수']||'').replace(/[^0-9]/g,'')),price=Number(p.salePrice||0);const parts=[];if(n&&price)parts.push(`<b>개당 ${Math.round(price/n).toLocaleString('ko-KR')}원</b>`);if(n)parts.push(n.toLocaleString('ko-KR')+'개입');if(o['사이즈'])parts.push(e(o['사이즈']));if(o['재질'])parts.push(e(o['재질']));const ship=Number(String(o['배송비']||'').replace(/[^0-9]/g,''));const shipTxt=ship?`배송비 ${ship.toLocaleString('ko-KR')}원 (박스당)`:'배송비 포함';return `<div class="biz-spec${big?' big':''}">${parts.length?parts.join(' · ')+'<br>':''}<span>${shipTxt}</span></div>`;}
+function bizSpecHtml(p,big){const o=bizSpecOf(p),n=Number(String(o['입수']||'').replace(/[^0-9]/g,'')),price=Number(p.salePrice||0);const parts=[];if(n&&price)parts.push(`<b>개당 ${Math.round(price/n).toLocaleString('ko-KR')}원</b>`);if(n)parts.push(n.toLocaleString('ko-KR')+'개입');if(o['사이즈'])parts.push(e(o['사이즈']));if(o['재질'])parts.push(e(o['재질']));const ship=Number(String(o['배송비']||'').replace(/[^0-9]/g,''));const shipTxt=ship?`배송비 ${ship.toLocaleString('ko-KR')}원 (박스당)`:(p&&p.shipKnown===false?'가격·배송비는 문의해 주세요':'배송비 포함');return `<div class="biz-spec${big?' big':''}">${parts.length?parts.join(' · ')+'<br>':''}<span>${shipTxt}</span></div>`;}
 let currentBizSub='전체', currentBizDetail='';
 // 세부 분류 (탭을 누르면 드롭다운으로 고름) — 관리자 상품 등록의 세부 분류와 같은 이름
 const BIZ_DETAILS={'탕·찜·면용기':['탕용기','찜용기','죽·면용기'],'도시락용기':['2칸','3칸','4칸','5칸 이상','정찬용기'],'반찬·샐러드용기':['1칸','2칸','3칸','4칸 이상'],'소스·국·밥용기':['소스용기','국·밥용기'],'회·초밥용기':['회용기','초밥용기'],'카페·음료':['컵','컵뚜껑','디저트용기'],'수저·일회용품':['숟가락·젓가락','스푼·포크·나이프','비닐·봉투'],'실링용기':['실링용기','실링필름'],'농수산물 포장':['과일·딸기','수산물','샐러드·채소']};
@@ -1412,6 +1438,9 @@ async function copyAccountNumber(account){
     alert('계좌번호가 복사되었습니다.\n' + account);
   }
 }
+// 업소용은 박스당 배송비를 더한 금액, 공구마켓은 기존과 같이 판매가 × 수량
+function bizShipOf(p){ return BIZ_SITE&&p ? Number(String(bizSpecOf(p)['배송비']||'').replace(/[^0-9]/g,''))||0 : 0; }
+function orderTotalOf(p,qty){ return (Number(p.salePrice||0)+bizShipOf(p))*Number(qty||1); }
 function updateOrderAmount(){
   if(!currentProduct) return;
 
@@ -1422,10 +1451,10 @@ function updateOrderAmount(){
 
   const qty = Number(qtyEl.value || 1);
   const price = Number(currentProduct.salePrice || 0);
-  const total = price * qty;
+  const total = orderTotalOf(currentProduct, qty);
 
   detail.textContent =
-    price.toLocaleString('ko-KR') + '원 × ' + qty + '개';
+    (bizShipOf(currentProduct)?'('+price.toLocaleString('ko-KR')+'원 + 배송비 '+bizShipOf(currentProduct).toLocaleString('ko-KR')+'원)':price.toLocaleString('ko-KR')+'원') + ' × ' + qty + (BIZ_SITE?'박스':'개');
 
   amountEl.textContent =
     '합계 ' + total.toLocaleString('ko-KR') + '원';
@@ -1441,7 +1470,7 @@ function crType(){ const r=document.querySelector('input[name=crType]:checked');
 function updateCashReceiptBox(total){
   const box=document.getElementById('cashReceiptBox'); if(!box) return;
   total = total ?? crTotal();
-  const on = total >= CASH_RECEIPT_MIN;
+  const on = !BIZ_SITE && total >= CASH_RECEIPT_MIN; // 업소용은 세금계산서로 처리
   box.style.display = on ? 'block' : 'none';
   if(!on) return;
   document.getElementById('crAmount').textContent = '(주문금액 '+total.toLocaleString('ko-KR')+'원)';
@@ -1474,7 +1503,7 @@ async function copyOrderAmount(){
 
   const qty = Number(document.getElementById('qty').value || 1);
   const price = Number(currentProduct.salePrice || 0);
-  const total = price * qty;
+  const total = orderTotalOf(currentProduct, qty);
   const text = String(total);
 
   try{
@@ -1601,11 +1630,11 @@ function showOrderDone(data, payload, total){
   box.innerHTML =
     '<strong>주문이 접수되었습니다</strong>' +
     (orderNo ? '주문번호: <b>'+e(orderNo)+'</b><br>' : '') +
-    '상품: <b>'+e(payload.productName)+'</b> '+e(payload.qty)+'개<br>' +
+    '상품: <b>'+e(payload.productName)+'</b> '+e(payload.qty)+(BIZ_SITE?'박스':'개')+'<br>' +
     '입금 금액: <b>'+total.toLocaleString('ko-KR')+'원</b><br>' +
     '입금자명: <b>'+e(payload.depositorName)+'</b><br>' +
     '입금 기한: <b>'+e(deadlineText)+'까지</b><br>' +
-    '<span style="font-size:12px;color:#5f6b61">위 결제 안내의 계좌로 입금해 주세요. 주문 상태는 상품의 "주문현황 보기"에서 확인할 수 있습니다.</span>' +
+    '<span style="font-size:12px;color:#5f6b61">위 결제 안내의 계좌로 입금해 주세요. 주문 상태는 '+(BIZ_SITE?'위쪽 "주문조회"':'상품의 "주문현황 보기"')+'에서 확인할 수 있습니다.</span>' +
     (payload.site==='biz' ? '' : '<a class="done-alert" href="https://open.kakao.com/o/gnuO7mXi" target="_blank" rel="noopener" onclick="trackAlertJoin(\'order_done\')">🔔 다음 공구 알림받기 (카톡 알림방)</a>');
   box.style.display = 'block';
   box.scrollIntoView({behavior:'smooth',block:'center'});
@@ -1644,7 +1673,7 @@ function orderOverlayDone(cb){
 }
 function orderOverlayHide(){ _ordOvTimers.forEach(clearTimeout); _ordOvTimers=[]; const ov=document.getElementById('orderOverlay'); if(ov) ov.classList.remove('on'); }
 let _apiWarmAt=0;
-function warmApi(){ const now=Date.now(); if(now-_apiWarmAt<240000) return; _apiWarmAt=now; try{ fetch(API_URL+'?action=ping',{cache:'no-store'}).catch(()=>{}); }catch(_){} }
+function warmApi(){ const now=Date.now(); if(now-_apiWarmAt<240000) return; _apiWarmAt=now; try{ fetch(SHOP_API_URL+'?action=ping',{cache:'no-store'}).catch(()=>{}); }catch(_){} }
 orderForm.addEventListener('submit',async ev=>{
  ev.preventDefault(); if(!currentProduct)return;
  if(stateOf(currentProduct)!=='판매중'){showMsg('현재 주문할 수 없는 상품입니다.',true);return}
@@ -1670,6 +1699,12 @@ orderForm.addEventListener('submit',async ev=>{
    return;
  }
 
+ let bizPhoto='';
+ if(BIZ_SITE){
+   if(!bizCompany.value.trim()){showMsg('상호(가게 이름)를 적어 주세요.',true);return}
+   if(bizNo.value.trim()&&bizNo.value.replace(/[^0-9]/g,'').length!==10){showMsg('사업자등록번호 10자리를 확인해 주세요.',true);return}
+   try{ if(bizLicense.files[0]) bizPhoto=await licensePhoto(bizLicense.files[0]); }catch(err){showMsg(err.message,true);return}
+ }
  orderButton.disabled=true;orderButton.textContent='주문 접수 중...';
  orderOverlayShow();
  document.getElementById('orderDoneBox').style.display='none';
@@ -1678,6 +1713,7 @@ orderForm.addEventListener('submit',async ev=>{
   const payload = {
   action: 'addOrder',
   site: (typeof isBiz==='function'&&isBiz(currentProduct))?'biz':'',
+  ...(BIZ_SITE?{companyName:bizCompany.value.trim(),bizNo:(bizNo.value.trim()||(taxWant.checked?taxBizNo.value.trim():'')),taxInvoice:taxMemo,...(bizPhoto?{licenseImage:bizPhoto}:{})}:{}),
   productCode: currentProduct.productCode,
   productName: currentProduct.productName,
   name: String(document.getElementById('name').value || '').trim(),
@@ -1685,7 +1721,7 @@ orderForm.addEventListener('submit',async ev=>{
   qty: document.getElementById('qty').value || 1,
   address: String(document.getElementById('address').value || '').trim(),
   deliveryDate: String(document.getElementById('deliveryDate').value || '').trim(),
-  memo: [taxMemo, String(document.getElementById('memo').value || '').trim()].filter(Boolean).join(' / '),
+  memo: [BIZ_SITE?'':taxMemo, String(document.getElementById('memo').value || '').trim()].filter(Boolean).join(' / '),
   partnerCode: getPartnerRef(),
   // ↓ 새로 추가된 값 (앱스스크립트에서 열을 추가하면 시트에 저장됩니다)
   depositorName: String(document.getElementById('depositorName').value || '').trim(),
@@ -1698,8 +1734,8 @@ orderForm.addEventListener('submit',async ev=>{
   utmCampaign: utm.utm_campaign || '',
   utmContent: utm.utm_content || ''
 };
-  const total = Number(currentProduct.salePrice || 0) * Number(payload.qty || 1);
-  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const total = orderTotalOf(currentProduct, payload.qty);
+  const r=await fetch(SHOP_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
   let data;
   try{ data=await r.json(); }catch(_){ const ne=new Error('응답 확인 실패'); ne.maybeSaved=true; throw ne; }
   if(data.success===false)throw new Error(data.message||'주문 접수 실패');
@@ -1707,7 +1743,7 @@ orderForm.addEventListener('submit',async ev=>{
   await new Promise(res=>orderOverlayDone(res));
   showOrderDone(data, payload, total);
   // 현금영수증 신청 (주문 접수 후 따로 저장 — 실패해도 주문은 그대로)
-  if(total >= CASH_RECEIPT_MIN){
+  if(!BIZ_SITE && total >= CASH_RECEIPT_MIN){
     const orderNo = data && (data.orderNo || data.orderId || data.orderNumber);
     const doneBox = document.getElementById('orderDoneBox');
     if(cr.req && orderNo){
@@ -1730,7 +1766,7 @@ orderForm.addEventListener('submit',async ev=>{
     msg.className='msg err';
   } else showMsg('주문 오류: '+err.message,true);
  }
- finally{orderButton.disabled=false;orderButton.textContent='공동구매 주문하기'}
+ finally{orderButton.disabled=false;orderButton.textContent=BIZ_SITE?'주문하기':'공동구매 주문하기'}
 });
 reviewForm.addEventListener('submit',async ev=>{
  ev.preventDefault();
@@ -1844,7 +1880,7 @@ function showMsg(text,isErr){msg.textContent=text;msg.className='msg '+(isErr?'e
       utmMedium: params.get('utm_medium') || '',
       utmCampaign: params.get('utm_campaign') || '',
       utmContent: params.get('utm_content') || '',
-      partnerCode: getPartnerRef()
+      partnerCode: BIZ_SITE ? '' : getPartnerRef()
     };
 
     fetch(API_URL, {
@@ -1877,7 +1913,7 @@ function trackProductView(product) {
     utmMedium: params.get('utm_medium') || '',
     utmCampaign: params.get('utm_campaign') || '',
     utmContent: params.get('utm_content') || '',
-    partnerCode: getPartnerRef()
+    partnerCode: BIZ_SITE ? '' : getPartnerRef()
   };
 
   fetch(API_URL, {
@@ -2317,7 +2353,7 @@ async function runLookup(){
  if(!name||phone.replace(/[^0-9]/g,'').length<10){box.innerHTML='<div class="lk-err">이름과 전화번호를 정확히 넣어 주세요.</div>';return}
  btn.disabled=true;btn.textContent='조회 중...';box.innerHTML='';
  try{
-  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'myOrders',name,phone})}).then(x=>x.json());
+  const r=await fetch(SHOP_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'myOrders',name,phone})}).then(x=>x.json());
   if(!r.success)throw new Error(r.message||'조회하지 못했습니다.');
   const list=r.orders||[];
   if(!list.length){box.innerHTML='<div class="lk-err">일치하는 주문이 없습니다. 주문서에 적은 이름·전화번호인지 확인해 주시고, 그래도 안 나오면 카톡으로 문의해 주세요.</div>';return}
