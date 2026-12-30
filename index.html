@@ -18,6 +18,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="해남공구">
+<script>/* 업소용은 홈 화면 아이콘·이름을 따로 씀. 아이폰은 지금 주소(담당자 ref 포함)가 그대로 저장되도록 manifest를 뺌 */
+(function(){try{if(!(new URLSearchParams(location.search).get('site')==='biz'||/^\/biz(\/|$)/.test(location.pathname)))return;
+var d=document,q=function(s){return d.querySelector(s)},ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),m=q('link[rel="manifest"]');
+if(ios)m.remove();else m.href='/biz/manifest.webmanifest';
+q('link[rel="apple-touch-icon"]').href='/biz/apple-touch-icon.png';q('meta[name="apple-mobile-web-app-title"]').content='포장용기';q('meta[name="theme-color"]').content='#1d3f74';}catch(_){}})();</script>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -580,7 +585,10 @@ if(BIZ_SITE){try{
   const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
   document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; const c=document.createElement('a'); c.className='header-link'; c.href='#'; c.innerHTML='🛒 장바구니 <b class="cart-count" hidden></b>'; c.onclick=(ev)=>{ev.preventDefault();openCart();}; a.after(c); const k=document.createElement('a'); k.className='header-link biz-kakao'; k.hidden=true; k.href='#'; k.innerHTML='<svg class="kakao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l4-2.4c.5.1 1 .1 1.5.1 4.9 0 9-3.1 9-7s-4.1-6.7-9-6.7z"/></svg>카톡 문의'; k.onclick=(ev)=>{ev.preventDefault();askBizKakao('');}; c.after(k); } });
   { const a=q('.bottom-nav a[href="#reviews"]'); if(a){ a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.3 11h10.4L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>장바구니<b class="cart-count" hidden></b>'; a.href='#'; a.style.position='relative'; a.onclick=(ev)=>{ev.preventDefault();openCart();}; } }
-  ['.hero','.stats','#alertBar','.alert-link','#ask','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
+  ['.hero','.stats','#alertBar','.alert-link','#ask','#partner-join','#reviews','#supplier-partnership','#refBanner'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
+  document.querySelectorAll('#a2hsBar img,#a2hsModal .ic').forEach(i=>{i.src='/biz/icon-192.png'});
+  q('#a2hsHead').textContent='📲'; q('#a2hsHead').setAttribute('aria-label','홈 화면에 추가');
+  q('#a2hsBar b').textContent='포장용기 바로가기'; q('#a2hsBar small').textContent='홈 화면에 추가하면 다음 주문이 편해요!';
   q('#bizOrderBox').style.display='block'; q('#orderButton').textContent='주문하기'; q('#taxCompany').style.display='none';
   document.querySelectorAll('#qty option').forEach(o=>{o.textContent=o.value+'박스'});
   q('#consentPrivacyBody tr td').textContent='상호, 성함, 연락처, 입금자명, 배송 주소, 요청사항, 사업자등록증에 적힌 정보(사업자등록번호, 대표자 성명·생년월일, 사업장 주소 등)';
@@ -589,7 +597,7 @@ if(BIZ_SITE){try{
   const sh=q('#products .section-head'); if(sh) sh.style.display='none';
   const ft=q('footer > div'); if(ft) ft.innerHTML='해남공구마켓 업소용 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
   const st=document.createElement('style');
-  st.textContent='.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}.biz-hint{font-size:13px;color:#5f6b61;margin:4px 0 10px;line-height:1.5}#bizOrderBox{padding:4px 14px 12px;margin-bottom:12px;background:#f3f6fb;border:1px solid #d5deeb;border-radius:12px}';
+  st.textContent='.biz-site .a2hs-head{border-color:#1d3f74;color:#1d3f74;padding:7px 9px;font-size:15px}.biz-site .a2hs-bar img,.biz-site .a2hs-modal .ic{border:1px solid #d9e0ea}.biz-site .a2hs-bar .go{background:#1d3f74}.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}.biz-hint{font-size:13px;color:#5f6b61;margin:4px 0 10px;line-height:1.5}#bizOrderBox{padding:4px 14px 12px;margin-bottom:12px;background:#f3f6fb;border:1px solid #d5deeb;border-radius:12px}';
   document.head.appendChild(st);
 }catch(_){}}
 
@@ -2478,7 +2486,9 @@ loadBusinessFooter();
  const inKakao=/KAKAOTALK/i.test(ua);
  const inApp=inKakao||/NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(ua);
  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- const LATER_KEY='haenamA2hsLater';
+ const LATER_KEY=BIZ_SITE?'haenamBizA2hsLater':'haenamA2hsLater';
+ // 담당 라이더 코드를 주소에 붙여 두어, 다른 브라우저나 아이폰 홈 화면에서 열어도 담당자가 이어지게 함
+ function keepRef(){if(!BIZ_SITE)return;try{const ref=getPartnerRef();if(!ref)return;const u=new URL(location.href);if(u.searchParams.get('ref')===ref)return;u.searchParams.set('ref',ref);history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}}
  let deferred=null;
  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show();});
@@ -2487,18 +2497,21 @@ loadBusinessFooter();
  function hideAll(){document.getElementById('a2hsBar').hidden=true;document.getElementById('a2hsHead').hidden=true;}
  function show(){
   if(standalone||!isMobile) return;
+  if(isIOS) keepRef();
   document.getElementById('a2hsHead').hidden=false;
   if(Date.now()>laterUntil()) setTimeout(()=>{document.getElementById('a2hsBar').hidden=false;},2500);
  }
  window.a2hsLater=function(){document.getElementById('a2hsBar').hidden=true;try{localStorage.setItem(LATER_KEY,String(Date.now()+7*86400000))}catch(_){}};
  window.a2hsClose=function(){document.getElementById('a2hsModal').classList.remove('open');};
  window.a2hsOpenExternal=function(){
+  keepRef();
   const url=location.href;
   if(inKakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return;}
   if(isAndroid){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return;}
   navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>alert('주소를 복사했어요. 사파리에서 붙여넣어 열어 주세요.'),()=>{});
  };
  window.a2hsOpen=async function(){
+  keepRef();
   if(deferred){
    deferred.prompt();
    try{const r=await deferred.userChoice; if(r&&r.outcome==='accepted') hideAll();}catch(_){}
