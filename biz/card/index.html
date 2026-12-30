@@ -57,6 +57,8 @@ const API='https://script.google.com/macros/s/AKfycbyRgH-OFZW0FDn7lmcXTIXF0-QZzF
 const HQ='01054785289', $=id=>document.getElementById(id);
 const key=(new URLSearchParams(location.search).get('c')||'').trim(), pageUrl='https://haenamgonggu.kr/biz/card/?c='+key;
 const ua=navigator.userAgent, isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), inKakao=/KAKAOTALK/i.test(ua);
+// 카톡에 보내면 이름이 보이는 주소
+const shareUrl=()=>me&&/^RD-\d{4,}$/.test(me.ref)?'https://haenamgonggu.kr/biz/c/'+me.ref+'?c='+key:pageUrl;
 const telText=n=>n.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 let me=null, cardBlob=null, qrBlob=null;
@@ -103,7 +105,7 @@ function saveContact(){
  setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
 function apply(d){
- me={name:d.name,tel:d.phone||HQ,area:d.area||'',pos:d.title||(d.role==='팀장'?'팀장':''),title:d.title||d.role!=='라이더'?'업소용 용기 담당':'업소용 용기 파트너',shop:'https://haenamgonggu.kr/biz/?ref='+d.ref};me.full=me.name+(me.pos?' '+me.pos:'');
+ me={ref:d.ref,name:d.name,tel:d.phone||HQ,area:d.area||'',pos:d.title||(d.role==='팀장'?'팀장':''),title:d.title||d.role!=='라이더'?'업소용 용기 담당':'업소용 용기 파트너',shop:'https://haenamgonggu.kr/biz/?ref='+d.ref};me.full=me.name+(me.pos?' '+me.pos:'');
  document.title=me.name+' · 비에스컴퍼니 업소용 용기';$('nm').textContent=me.full;$('sb').textContent=me.title+' · '+telText(me.tel);
  $('shop').href='/biz/?ref='+encodeURIComponent(d.ref);$('tel').href='tel:'+me.tel;$('sms').href='sms:'+me.tel;
  if(/^https:\/\/(open|pf)\.kakao\.com\//.test(d.kakao||'')){$('kakao').href=d.kakao;$('kakao').hidden=false}
@@ -112,7 +114,7 @@ function apply(d){
 }
 $('saveContact').onclick=saveContact;$('saveCard').onclick=()=>saveImage(cardBlob,me.name+'_명함.png');$('saveQr').onclick=()=>saveImage(qrBlob,me.name+'_QR.png');
 $('showQr').onclick=()=>{$('qrBox').hidden=false;$('closeQr').focus()};$('closeQr').onclick=()=>{$('qrBox').hidden=true};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(pageUrl);tip('명함 주소를 복사했어요. 카톡에 붙여넣어 보내 주세요.')}catch(_){prompt('이 주소를 복사해 주세요.',pageUrl)}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());tip('명함 주소를 복사했어요. 카톡에 붙여넣어 보내 주세요.')}catch(_){prompt('이 주소를 복사해 주세요.',shareUrl())}};
 if(inKakao){$('inApp').hidden=false;$('openOut').href='kakaotalk://web/openExternal?url='+encodeURIComponent(pageUrl)}
 (async()=>{
  if(!/^[a-z0-9]{12}$/.test(key)){show('bad');return}

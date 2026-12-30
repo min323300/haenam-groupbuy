@@ -1,0 +1,32 @@
+# 업소용 영업자 이름이 보이는 카톡 미리보기 페이지(/biz/r/, /biz/c/)를 만듭니다.
+# 바로 만들기: 깃허브 → Actions → "업소용 영업자 페이지" → Run workflow
+name: 업소용 영업자 페이지
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: biz-people
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 준비
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          pip install --quiet pillow || pip install --quiet --break-system-packages pillow
+      - name: 페이지 만들기
+        run: python3 tools/build_biz_people.py
+      - name: 바뀐 내용 올리기
+        run: |
+          git config user.name "biz-bot"
+          git config user.email "biz-bot@users.noreply.github.com"
+          git add -A biz/r biz/c
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "업소용 영업자 페이지 자동 갱신"
+          git pull --rebase origin main
+          git push
