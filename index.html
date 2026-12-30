@@ -247,7 +247,8 @@ main>.section-head{display:none}
  <div><b>🎁 처음이신 사장님께 샘플을 보내드려요</b><span>샘플은 무료, 택배비는 착불이에요. 신청하시면 담당자가 먼저 전화드리고 맞는 용기로 골라 보내드려요.</span></div>
  <button type="button" onclick="openSampleModal()">샘플 신청하기</button>
 </section>
-<style>/* 업소용 사진: 위아래 13.8%씩 잘라 제품을 크게 보여 줍니다 (제조사 사진 182장 모두 제품은 이 안에 있음) */
+<style>.kakao-btn{background:#fee500;color:#191919;font-weight:800}.kakao-link{display:block;margin-top:8px}.biz-kakao[hidden]{display:none!important}
+/* 업소용 사진: 위아래 13.8%씩 잘라 제품을 크게 보여 줍니다 (제조사 사진 182장 모두 제품은 이 안에 있음) */
 body.biz-site .product .imgbox,body.biz-site .detail-img{aspect-ratio:1.38;height:auto;min-height:0;max-height:none;background:#fff}
 body.biz-site .product .imgbox img{width:100%;height:100%;object-fit:cover;object-position:center;transform:none}
 body.biz-site .detail-img,body.biz-site .cart-list img,body.biz-site .bd-like img,body.biz-site .bought li img{object-fit:cover;object-position:center}
@@ -260,7 +261,7 @@ body.biz-site .cart-list img{width:80px;height:58px}body.biz-site .bd-like img,b
  <h3>🏪 업소용 주문 안내</h3>
  <ul>
   <li><b>🧾 세금계산서 발행 가능</b><span>주문서에서 「세금계산서 요청」을 체크하고 사업자번호를 입력해 주세요.</span></li>
-  <li><b>📦 대량 구매·정기 납품 문의</b><span><a href="tel:01054785289">010-5478-5289</a> · 수량에 맞춰 단가를 안내해 드려요.</span></li>
+  <li><b>📦 대량 구매·정기 납품 문의</b><span><a href="tel:01054785289">010-5478-5289</a> · 수량에 맞춰 단가를 안내해 드려요.<a href="#" class="biz-kakao kakao-link" hidden onclick="event.preventDefault();askBizKakao('')">💬 카톡으로 문의하기</a></span></li>
   <li><b>🚚 입금 확인 후 순차 발송</b><span>상시 판매 상품으로, 입금이 확인되면 차례로 보내드려요.</span></li>
  </ul>
 </section>
@@ -577,7 +578,7 @@ if(BIZ_SITE){try{
   const logo=q('header .logo span'); if(logo) logo.innerHTML='해남공구마켓 <b class="biz-badge">업소용</b><small>식당·배달 업소용 포장용기 · 사업자 가격</small>';
   const lg=q('header .logo'); if(lg) lg.onclick=()=>{location.href='/biz/'};
   const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
-  document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; const c=document.createElement('a'); c.className='header-link'; c.href='#'; c.innerHTML='🛒 장바구니 <b class="cart-count" hidden></b>'; c.onclick=(ev)=>{ev.preventDefault();openCart();}; a.after(c); } });
+  document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; const c=document.createElement('a'); c.className='header-link'; c.href='#'; c.innerHTML='🛒 장바구니 <b class="cart-count" hidden></b>'; c.onclick=(ev)=>{ev.preventDefault();openCart();}; a.after(c); const k=document.createElement('a'); k.className='header-link biz-kakao'; k.hidden=true; k.href='#'; k.textContent='💬 카톡 문의'; k.onclick=(ev)=>{ev.preventDefault();askBizKakao('');}; c.after(k); } });
   { const a=q('.bottom-nav a[href="#reviews"]'); if(a){ a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.3 11h10.4L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>장바구니<b class="cart-count" hidden></b>'; a.href='#'; a.style.position='relative'; a.onclick=(ev)=>{ev.preventDefault();openCart();}; } }
   ['.hero','.stats','#alertBar','.alert-link','#ask','#partner-join','#reviews','#supplier-partnership','#refBanner','#a2hsBar','#a2hsHead'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
   q('#bizOrderBox').style.display='block'; q('#orderButton').textContent='주문하기'; q('#taxCompany').style.display='none';
@@ -849,7 +850,7 @@ async function loadProducts(){
   const r=await fetch(SHOP_API_URL+'?action=products&t='+Date.now());
   const data=await r.json();
   if(data.success===false)throw new Error(data.message||'상품 조회 실패');
-  products=Array.isArray(data.products)?data.products:[];
+  products=Array.isArray(data.products)?data.products:[]; if(BIZ_SITE)setBizKakao(data.kakao);
   renderProducts(); openProductFromUrl(); deepLinkDone=true;
   // 저장본으로 먼저 연 팝업이 있으면 최신 상품 정보로 바꾸고 네이버페이 버튼을 다시 그립니다.
   if(currentProduct){const fresh=products.find(x=>s(x.productCode)===s(currentProduct.productCode));if(fresh){currentProduct=fresh;try{renderNpayBox(fresh)}catch(_){}}}
@@ -1086,7 +1087,8 @@ function renderCart(){
   +(buy.length?`<div class="cart-sum"><span>상품 ${money(goods)} + 배송비 ${money(ship)}</span><b>합계 ${money(goods+ship)}</b></div>`:'')
   +(rest?`<p class="cart-note">${buy.length?'가격 문의 상품은 구매 합계에 넣지 않았어요. ':''}가격이 궁금한 용기는 샘플을 신청하시면 담당자가 전화로 가격까지 안내해 드려요.</p>`:'')
   +`<button type="button" class="btn ${buy.length?'cart-sub':'biz-btn'}" onclick="cartSample()">🎁 담은 용기 샘플 신청</button>`
-  +(buy.length?`<button type="button" class="btn biz-btn" onclick="cartOrder()">담은 용기 ${buy.length}종 구매하기</button>`:'');
+  +(buy.length?`<button type="button" class="btn biz-btn" onclick="cartOrder()">담은 용기 ${buy.length}종 구매하기</button>`:'')
+  +(bizKakao?`<button type="button" class="btn kakao-btn" style="margin-top:8px" onclick="askBizKakao('')">💬 담은 용기 카톡으로 문의</button>`:'');
 }
 function openCart(){renderCart();document.getElementById('cartModal').classList.add('open');document.body.style.overflow='hidden'}
 function closeCart(){document.getElementById('cartModal').classList.remove('open');document.body.style.overflow=''}
@@ -1106,6 +1108,25 @@ function cartOrder(){
   cartItems:buy.map(x=>({code:x.code,qty:x.qty,name:x.p.productName,price:Number(x.p.salePrice)}))});
 }
 if(BIZ_SITE)cartChanged();
+/* 2026-12-30 업소용 카톡 문의: 시트 '설정' 탭의 1:1 채팅 주소. 비어 있으면 전화 문의만 보여 줍니다 */
+const KAKAO_KEY='haenamBizKakao';
+function okKakao(u){return /^https:\/\/(open|pf)\.kakao\.com\/[\w\/-]+$/.test(s(u))?s(u):''}
+let bizKakao=(()=>{try{return okKakao(localStorage.getItem(KAKAO_KEY))}catch(_){return ''}})();
+function setBizKakao(u){
+ bizKakao=okKakao(u); try{localStorage.setItem(KAKAO_KEY,bizKakao)}catch(_){}
+ document.querySelectorAll('.biz-kakao').forEach(el=>{el.hidden=!bizKakao});
+ const nav=document.querySelector('.bottom-nav .nav-kakao');
+ if(nav){const t=nav.lastChild; nav.removeAttribute('onclick'); if(bizKakao){nav.href=bizKakao;nav.target='_blank';t.textContent='카톡 문의'}else{nav.href='tel:01054785289';nav.removeAttribute('target');t.textContent='전화 문의'} nav.onclick=bizKakao?(ev)=>{ev.preventDefault();askBizKakao('')}:null;}
+}
+function askBizKakao(code){
+ if(!bizKakao)return; const p=code&&productByCode(code), list=p?[p]:cart.map(x=>productByCode(x.code)).filter(Boolean);
+ if(list.length&&(p||document.getElementById('cartModal').classList.contains('open'))){
+  const text='업소용 용기 문의드려요.\n'+list.map(x=>x.productCode+' '+x.productName).join('\n');
+  try{navigator.clipboard.writeText(text).then(()=>shareToast('상품번호를 복사했어요. 채팅창에 붙여넣어 보내 주세요.'),()=>{})}catch(_){}
+ }
+ window.open(bizKakao,'_blank','noopener');
+}
+if(BIZ_SITE)setBizKakao(bizKakao);
 /* 2026-12-30 업소용 상세 화면 */
 let bizDetailCode='';
 function sizeText(v){
@@ -1134,6 +1155,7 @@ function openBizDetail(code){
   <table class="bd-spec"><caption>제품 규격</caption><tbody>${bizDetailRows(p).map(r=>`<tr><th scope="row">${e(r[0])}</th><td>${e(r[1])}</td></tr>`).join('')}</tbody></table>
   <ul class="bd-note"><li>크기는 재는 방법에 따라 ±5% 정도 차이가 날 수 있어요.</li><li>뚜껑과 용기를 닫으면 겹치는 부분이 있어 전체 높이는 조금 줄어요.</li><li>전자레인지나 아주 뜨거운 음식에 쓰실 용기는 주문 전에 꼭 문의해 주세요.</li></ul>
   ${like.length?`<div class="bd-like"><b>같은 종류의 다른 크기·색상</b><ul>${like.map(x=>`<li><button type="button" onclick="openBizDetail('${e(x.productCode)}')">${x.image?`<img src="${e(imageUrl(x.image,'w200'))}" alt="" loading="lazy">`:'<span class="cart-noimg">📦</span>'}<span>${e(x.productName)}</span></button></li>`).join('')}</ul></div>`:''}
+  ${bizKakao?`<button type="button" class="btn kakao-btn" onclick="askBizKakao('${c}')">💬 이 상품 카톡으로 문의</button>`:''}
   <button type="button" class="biz-more" onclick="copyBizLink('${c}')">🔗 이 상품 링크 복사</button>`;
  document.getElementById('bizDetailFoot').innerHTML=`<button type="button" class="btn cart-sub" data-cart="${c}" onclick="if(cartHas('${c}'))closeBizDetail();cartToggle('${c}')">${cartBtnText(code)}</button>
   <button type="button" class="btn bd-sample" onclick="bizDetailSample('${c}')">🎁 샘플 신청</button>
