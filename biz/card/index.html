@@ -118,7 +118,7 @@ if(inKakao){$('inApp').hidden=false;$('openOut').href='kakaotalk://web/openExter
  if(!/^[a-z0-9]{12}$/.test(key)){show('bad');return}
  const K='haenamBizCard_'+key;let old='';try{old=localStorage.getItem(K)||'';if(old)apply(JSON.parse(old))}catch(_){old=''}
  try{
-  const d=await (await fetch(API+'?action=card&c='+key)).json();
+  const d=await (await fetch(API+'?action=card&key='+key)).json();
   if(!d.success){try{localStorage.removeItem(K)}catch(_){}show('bad');return}
   const now=JSON.stringify(d);if(now!==old){try{localStorage.setItem(K,now)}catch(_){}await apply(d)}
  }catch(_){if(!old){$('badText').textContent='명함을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';show('bad')}}
