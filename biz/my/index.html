@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>내 실적 · 비에스컴퍼니 업소용 용기</title>
+<meta property="og:title" content="비에스컴퍼니 내 실적 보기">
+<meta property="og:description" content="본인만 보는 실적 화면입니다. 다른 사람에게 보내지 마세요.">
+<meta property="og:image" content="https://haenamgonggu.kr/share-biz.png?v=1">
+<link rel="icon" href="../card/bs.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1f2a37;background:#f3f5f8;line-height:1.5;word-break:keep-all;font-size:16px}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+h1{font-size:22px;margin:0}.sub{color:#55606e;font-size:14.5px;margin:0}
+h2{font-size:18px;margin:26px 0 8px}
+select,.b{font:inherit;color:inherit;border:1px solid #b9c5d6;border-radius:10px;background:#fff;min-height:44px;padding:8px 13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pay{background:#1d3f74;color:#fff;border-radius:16px;padding:17px 18px;margin:12px 0}.pay span{font-size:15px;opacity:.9}.pay strong{display:block;font-size:31px;line-height:1.25}.pay p{margin:7px 0 0;font-size:14.5px;opacity:.92}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#fff;border:1px solid #d9e0e9;border-radius:13px;padding:11px 12px}.stat span{display:block;color:#55606e;font-size:13.5px}.stat strong{font-size:18px}
+.list{background:#fff;border:1px solid #d9e0e9;border-radius:14px;overflow:hidden}
+.it{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid #e6ebf1}.it:first-child{border:0}.it b{display:block}.it small{color:#55606e;font-size:13.5px;display:block}.it>div:last-child{text-align:right;flex:none}
+.tag{font-size:13px;font-weight:700;border-radius:99px;padding:3px 9px;background:#e8edf5;color:#1d3f74;display:inline-block}.tag.hot{background:#ffe9df;color:#a33a08}.tag.ok{background:#e0f2e8;color:#17623f}.tag.off{background:#eceff2;color:#55606e}
+.empty{text-align:center;color:#55606e;padding:20px 12px;margin:0}
+.more{width:100%;border:0;border-top:1px solid #e6ebf1;border-radius:0}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.note{background:#fff7e6;color:#6d3f00;border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:12px}.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.center{text-align:center;padding:70px 10px}
+#toast{position:fixed;left:16px;right:16px;bottom:22px;margin:auto;max-width:420px;background:#111;color:#fff;border-radius:12px;padding:12px 16px;text-align:center}
+:focus-visible{outline:3px solid #f59f3a;outline-offset:1px}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <p id="wait" class="center">실적을 불러오고 있어요…</p>
+ <div id="bad" class="center" hidden><p id="badText"></p><button class="b" onclick="location.reload()">다시 시도</button> <a class="b" href="tel:01054785289">📞 비에스컴퍼니</a></div>
+ <div id="ok" hidden></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyRgH-OFZW0FDn7lmcXTIXF0-QZzFcFDTRwIJj_HpvVoyVuqHF7CPJG2k4yOsWWSorJsA/exec', $=id=>document.getElementById(id);
+const key=(new URLSearchParams(location.search).get('k')||'').trim(), e=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), won=n=>Math.round(Number(n)||0).toLocaleString('ko-KR')+'원', md=d=>d?d.slice(5).replace('-','/'):'', sum=(a,k)=>a.reduce((t,x)=>t+(Number(x[k])||0),0);
+const now=new Date(Date.now()+9*36e5).toISOString().slice(0,7), today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+let D=null,month=now,open={};
+function show(id){['wait','bad','ok'].forEach(x=>$(x).hidden=x!==id)}
+function fail(t){$('badText').textContent=t;show('bad')}
+let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(_){prompt('복사해 주세요.',t)}}
+const tag=(t,c)=>`<span class="tag ${c||''}">${e(t)}</span>`;
+function list(id,rows,none,f){const n=open[id]?rows.length:5;return `<div class="list">${rows.slice(0,n).map(f).join('')||`<p class="empty">${none}</p>`}${rows.length>n?`<button class="b more" onclick="open['${id}']=1;draw()">${rows.length-n}건 더 보기</button>`:''}</div>`}
+function draw(){
+ const m=x=>(x||'').slice(0,7)===month, paid=D.orders.filter(o=>o.pay==='입금확인'), S=D.samples.filter(x=>m(x.date)), P=paid.filter(o=>m(o.paid||o.date)), F=D.fees.filter(f=>f.month===month), due=F.filter(f=>f.status!=='지급완료'), done=F.filter(f=>f.status==='지급완료');
+ const months=[...new Set([now,...D.samples.map(x=>x.date),...paid.map(x=>x.paid||x.date),...D.fees.map(x=>x.month)].map(x=>(x||'').slice(0,7)))].filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();
+ const staff=D.feeNote==='직원', toLead=D.feeNote==='팀장지급', shop='https://haenamgonggu.kr/biz/?ref='+D.ref, card=/^https:\/\/haenamgonggu\.kr\/biz\/card\/\?c=[a-z0-9]{12}$/.test(D.card)?D.card:'';
+ const wait=D.customers.filter(c=>c.status==='예비'&&c.until>=today).sort((a,b)=>a.until<b.until?-1:1), fixed=D.customers.filter(c=>c.status==='확정').sort((a,b)=>b.sales-a.sales);
+ $('ok').innerHTML=`<div class="head"><div><h1>${e(D.name)} ${e(D.title)}</h1><p class="sub">${D.leader?e(D.leader)+' 팀장 소속 · ':''}${e(D.role)} · ${e(D.ref)}</p></div><select aria-label="보고 싶은 달" onchange="month=this.value;draw()">${months.map(x=>`<option value="${x}" ${x===month?'selected':''}>${x.replace('-','년 ')}월</option>`).join('')}</select></div>`
+ +(staff?'':toLead?`<div class="note"><p>수수료는 소속 팀장님께 지급됩니다. 내 몫은 팀장님께 확인해 주세요.</p></div>`:`<div class="pay"><span>${Number(month.slice(5))}월 받을 수수료</span><strong>${won(sum(due,'amount'))}</strong><p>이미 받은 금액 ${won(sum(done,'amount'))}</p></div>`)
+ +`<div class="stats" style="margin-top:12px"><div class="stat"><span>샘플 신청</span><strong>${S.length}건</strong></div><div class="stat"><span>입금된 주문</span><strong>${P.length}건</strong></div><div class="stat"><span>매출</span><strong>${won(sum(P,'amount'))}</strong></div></div>`
+ +(D.role==='팀장'?`<h2>우리 팀 (전체 기간)</h2>${list('team',D.team.slice().sort((a,b)=>b.sales-a.sales),'아직 소속 라이더가 없어요.',t=>`<div class="it"><div><b>${e(t.name)}</b><small>샘플 ${t.samples}건 · 확정 거래처 ${t.customers}곳</small></div><div>${won(t.sales)}</div></div>`)}`:'')
+ +(wait.length?`<h2>첫 주문을 기다리는 업소</h2>${list('wait',wait,'',c=>{const left=Math.round((new Date(c.until)-new Date(today))/864e5);return `<div class="it"><div><b>${e(c.company)}</b><small>${md(c.until)}까지 주문하면 내 거래처</small></div><div>${tag(left?left+'일 남음':'오늘까지',left<=7?'hot':'')}</div></div>`})}`:'')
+ +`<h2>내 거래처 ${fixed.length}곳</h2>${list('cust',fixed,'첫 주문이 입금되면 여기에 나와요.',c=>`<div class="it"><div><b>${e(c.company)}</b><small>첫 거래 ${md(c.first)}${c.last&&c.last!==c.first?' · 최근 '+md(c.last):''}</small></div><div>${won(c.sales)}</div></div>`)}
+ <h2>${Number(month.slice(5))}월 주문</h2>${list('ord',D.orders.filter(o=>m(o.paid||o.date)).reverse(),'이 달에는 주문이 없어요.',o=>`<div class="it"><div><b>${e(o.company)}</b><small>${md(o.date)} · ${e(o.item)} · ${o.boxes}박스</small></div><div>${won(o.amount)}<br>${o.pay==='입금확인'?tag(o.ship==='발주전'||!o.ship?'입금확인':o.ship==='제조사발주'?'발송 준비':o.ship,o.ship==='배송완료'?'ok':''):tag(o.pay,o.pay==='입금대기'?'hot':'off')}</div></div>`)}
+ <h2>${Number(month.slice(5))}월 샘플 신청</h2>${list('smp',S.slice().reverse(),'이 달에는 샘플 신청이 없어요.',x=>`<div class="it"><div><b>${e(x.company)}</b><small>${md(x.date)} 신청${x.sent?' · '+md(x.sent)+' 발송':''}</small></div><div>${tag(x.status,x.status==='첫주문'?'ok':x.status==='보류'?'off':'')}</div></div>`)}`
+ +(staff||toLead?'':`<h2>${Number(month.slice(5))}월 수수료</h2>${list('fee',F.slice().reverse(),'이 달에는 수수료가 없어요.',f=>`<div class="it"><div><b>${e(f.company)}</b><small>${e(f.kind)}${f.by?' · '+e(f.by):''}</small></div><div>${won(f.amount)}<br>${tag(f.status==='지급완료'?'받음'+(f.paid?' '+md(f.paid):''):'받을 예정',f.status==='지급완료'?'ok':'')}</div></div>`)}`)
+ +`<h2>영업할 때 쓰기</h2><div class="links">${card?`<a class="b" href="${card}">🪪 내 QR 명함</a>`:''}<button class="b" onclick="copy('${e(shop)}','내 링크를 복사했어요.')">🔗 내 링크 복사</button></div>
+ <div class="note">${D.rule?`<p>첫 거래 ${won(D.rule.first)}, 다음 주문부터 상품금액의 ${Math.round(D.rule.rate*1000)/10}% (첫 거래부터 ${D.rule.months}개월). 배송비와 반품은 뺍니다.</p>`:''}<p>샘플을 신청한 업소가 ${D.holdDays}일 안에 첫 주문을 하고 입금하면 내 거래처가 됩니다.</p><p><b>이 주소는 본인만 보세요.</b> 손님에게는 QR 명함이나 내 링크를 보내 주세요.</p></div>
+ <p class="sub" style="text-align:center;margin-top:16px">${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준 <button class="b" style="min-height:38px;margin-left:6px" onclick="load(1)">새로고침</button></p>`;
+ show('ok');
+}
+async function load(again){
+ if(!/^[a-f0-9]{24}$/.test(key)){fail('실적 주소가 맞지 않아요. 받은 주소를 그대로 눌러 주세요.');return}
+ try{const d=await (await fetch(API+'?action=stats&key='+key)).json();if(!d.success){fail('사용할 수 없는 실적 주소예요. 비에스컴퍼니에 새 주소를 요청해 주세요.');return}D=d;draw();if(again)toast('새로 불러왔어요.')}
+ catch(_){if(D)toast('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');else fail('실적을 불러오지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.')}
+}
+load();
+</script>
+</body>
+</html>

@@ -196,6 +196,12 @@ async function savePerson(code,f){
  try{const r=await call('adminAddSeller',{seller:o});edit='';toast(o['이름']+' 님을 등록했습니다. ('+r.code+')');await load()}catch(x){toast(x.message);b.disabled=false}
 }
 function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch(_){return ''}}
+async function statsLink(id,mode,btn){
+ if(mode===2&&!confirm('실적 주소를 새로 만들면 예전 주소는 열리지 않습니다. 바꿀까요?'))return;
+ const w=mode===1?window.open('','_blank'):null;btn.disabled=true;
+ try{const r=await call('adminStatsLink',{id,reset:mode===2});if(mode===1){if(w)w.location=r.url;else location.href=r.url}else await copy(r.url,(mode===2?'새 실적 주소를':'실적 주소를')+' 복사했습니다. 본인에게만 보내 주세요.')}
+ catch(x){if(w)w.close();toast(x.message)}finally{btn.disabled=false}
+}
 function people(){
  const L=D.sellers.filter(x=>s(x['영업자코드'])!=='HQ-0000');
  return (edit==='new'?form():`<button class="b p" style="margin-bottom:14px" onclick="edit='new';render()">+ 사람 등록</button>`)+(L.map(x=>{const c=s(x['영업자코드']),C=e(c),mine=D.customers.filter(v=>s(v['담당영업자코드'])===c),fixed=mine.filter(v=>s(v['담당상태'])==='확정'),sales=fixed.reduce((a,v)=>a+num(v['누적매출']),0),due=D.fees.filter(f=>s(f['영업자코드'])===c&&['예정','확정'].includes(s(f['지급상태']))).reduce((a,f)=>a+num(f['수수료금액']),0),lead=seller(x['소속팀장코드']),card=/^https:\/\/haenamgonggu\.kr\/biz\/card\/\?c=[a-z0-9]{12}$/.test(s(x['명함페이지']))?s(x['명함페이지']):'',link='https://haenamgonggu.kr/biz/?ref='+c,on=s(x['상태'])==='활동';
@@ -204,6 +210,7 @@ function people(){
   <table><tr><td>샘플 신청</td><td>${D.samples.filter(v=>s(v['영업자코드'])===c&&s(v['상태'])!=='취소').length}건</td></tr><tr><td>담당 거래처</td><td>확정 ${fixed.length}곳 · 예비 ${mine.length-fixed.length}곳</td></tr><tr><td>담당 거래처 누적 매출</td><td>${won(sales)}</td></tr><tr><td>아직 안 준 수수료</td><td>${won(due)}</td></tr></table>
   ${card&&on?`<a class="qr" target="_blank" rel="noopener" href="${card}" aria-label="${e(x['이름'])} QR 명함 열기">${qrSvg(card)}<span><b>${e(x['이름'])} QR</b><br>휴대폰 카메라로 비추면 명함이 열립니다.<br>명함과 QR 이미지는 <u>QR 명함 열기</u>에서 저장하세요.</span></a>`:''}
   <div class="acts">${card?`<a class="b p" target="_blank" rel="noopener" href="${card}">QR 명함 열기</a><button class="b" onclick="copy('${card}','명함 주소를 복사했습니다.')">명함 주소 복사</button>`:`<span class="meta">QR 명함 주소가 없습니다. 시트 메뉴 ③을 눌러 주세요.</span>`}<button class="b" onclick="copy('${e(link)}','개인 링크를 복사했습니다.')">개인 링크 복사</button><button class="b" onclick="edit='${C}';render()">고치기</button>
+  <button class="b" onclick="statsLink('${C}',0,this)">📊 실적 주소 복사</button><button class="b" onclick="statsLink('${C}',1,this)">실적 화면 보기</button><button class="b" onclick="statsLink('${C}',2,this)">실적 주소 바꾸기</button>
   <button class="b ${on?'d':''}" onclick="one('영업자','${C}',{'상태':'${on?'중지':'활동'}'},'${on?'중지':'활동으로 변경'}했습니다.',this,${on?`'중지하면 개인 링크와 QR 명함이 작동하지 않습니다. 중지할까요?'`:'0'})">${on?'중지':'다시 활동'}</button></div></article>`}).join('')||'<p class="empty">아직 등록한 사람이 없습니다.</p>');
 }
 
