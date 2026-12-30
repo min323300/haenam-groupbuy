@@ -1011,27 +1011,32 @@ function sampleCodeInfo(){
  const box=document.getElementById('smCodes'), info=document.getElementById('smCodesInfo'); if(!box||!info)return;
  info.innerHTML=bizCodesIn(box.value).map(c=>{const p=products.find(x=>s(x.productCode)===c);return p?`✓ ${e(c)} ${e(p.productName)}`:`<span style="color:#b3261e">${e(c)} 없는 번호예요</span>`}).join('<br>');
 }
+function addSampleCode(code){
+ const box=document.getElementById('smCodes'), list=bizCodesIn(box.value); let added=list.includes(code);
+ if(!added&&list.length<SAMPLE_CODE_MAX){list.push(code);box.value=list.join(', ');added=true}
+ sampleCodeInfo(); return added;
+}
+function askBizSample(code){if(!addSampleCode(code))shareToast('샘플은 한 번에 '+SAMPLE_CODE_MAX+'개까지 담을 수 있어요.');openSampleModal()}
 async function copyBizCode(code,btn){
  let ok=false;
  try{await navigator.clipboard.writeText(code);ok=true}catch(_){
   try{const a=document.createElement('textarea');a.value=code;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}
  }
- const box=document.getElementById('smCodes'), list=bizCodesIn(box.value); let added=list.includes(code);
- if(!added&&list.length<SAMPLE_CODE_MAX){list.push(code);box.value=list.join(', ');added=true}
- sampleCodeInfo();
+ const added=addSampleCode(code);
  btn.textContent=ok?'복사됨 ✓':'담김 ✓';setTimeout(()=>btn.textContent='복사',1500);
  shareToast((ok?code+' 복사했어요. ':'')+(added?'샘플 신청서에도 넣어 두었어요.':'샘플은 한 번에 '+SAMPLE_CODE_MAX+'개까지 담을 수 있어요.'));
 }
 function bizCardHtml(p){
    const sib=siblingsOf(p), st=stateOf(p), img=imageUrl(p.image,'w600'), old=Number(p.normalPrice||0), price=Number(p.salePrice||0);
+   const ask=st==='준비중'&&!(price>0); // 가격이 아직 없는 상품은 주문 대신 샘플·가격 문의를 받습니다
    const open=st==='판매중'?` onclick="openProduct('${e(p.productCode)}')" style="cursor:pointer"`:'';
    return `<article class="product" data-card="${e(p.productCode)}">
-    <div class="imgbox"${open}>${img?`<img src="${e(img)}" alt="${e(p.productName)}">`:'<div class="noimg">📦</div>'}${st!=='판매중'?`<span class="status ${st==='종료'?'end':'ready'}">${st==='종료'?'판매종료':'준비중'}</span>`:''}</div>
+    <div class="imgbox"${open}>${img?`<img src="${e(img)}" alt="${e(p.productName)}">`:'<div class="noimg">📦</div>'}${st!=='판매중'&&!ask?`<span class="status ${st==='종료'?'end':'ready'}">${st==='종료'?'판매종료':'준비중'}</span>`:''}</div>
     <div class="product-body"><div class="title-row"><h3${open}>${e(groupOf(p)||p.productName)}</h3></div><div class="desc">${e(cardDescOf(p))}</div>
     <div class="biz-code"><span>상품번호 <b>${e(p.productCode)}</b></span><button type="button" onclick="copyBizCode('${e(p.productCode)}',this)" aria-label="상품번호 ${e(p.productCode)} 복사">복사</button></div>
     <div class="price-row"><div class="price">${price>0?money(price)+(sib.length>1?'~':''):'<span style="font-size:20px;color:#7a847c">가격 문의</span>'}${old>price&&price>0?`<span class="price-old">${money(old)}</span>`:''}</div></div>
     ${bizSpecHtml(p)}${optionPricesHtml(p)}
-    ${st==='판매중'?`<button class="btn biz-btn" onclick="openProduct('${e(p.productCode)}')">바로 주문</button>`:`<button class="btn closed" disabled>${st==='종료'?'판매종료':'입고 준비중'}</button>`}</div></article>`;
+    ${st==='판매중'?`<button class="btn biz-btn" onclick="openProduct('${e(p.productCode)}')">바로 주문</button>`:ask?`<button class="btn biz-btn" onclick="askBizSample('${e(p.productCode)}')">샘플·가격 문의</button>`:`<button class="btn closed" disabled>${st==='종료'?'판매종료':'입고 준비중'}</button>`}</div></article>`;
 }
 function productCardHtml(p,head,topPick){
    if(isBiz(p))return head+bizCardHtml(p);
