@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비에스컴퍼니 업소용 용기 명함</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="식당·배달 포장용기 보기, 무료 샘플 신청, 연락처 저장">
+<meta property="og:type" content="website">
+<meta property="og:title" content="비에스컴퍼니 업소용 용기 명함">
+<meta property="og:description" content="식당·배달 포장용기 보기 · 무료 샘플 신청 · 연락처 저장">
+<meta property="og:image" content="https://haenamgonggu.kr/share-biz.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="bs.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1f2a37;background:#f3f5f8;line-height:1.5;word-break:keep-all}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 36px}
+#cardImg{width:100%;aspect-ratio:12/7;display:block;border-radius:14px;box-shadow:0 4px 18px rgba(20,40,80,.14);background:#fff}
+h1{font-size:23px;margin:18px 0 2px}.sub{color:#55606e;font-size:16px;margin-bottom:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:8px 10px;border-radius:14px;font:inherit;font-size:17px;font-weight:800;text-decoration:none;text-align:center;border:1.5px solid #d3dae4;background:#fff;color:#1f2a37;cursor:pointer;margin-bottom:10px}
+.main{background:#1d3f74;border-color:#1d3f74;color:#fff;min-height:62px;font-size:19px}.line{border-color:#1d3f74;color:#1d3f74}.kakao{background:#fee500;border-color:#fee500;color:#191919}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{background:#fff7e6;color:#7a4300;border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 12px}
+.tip .btn{min-height:46px;margin:8px 0 0;font-size:16px}
+.mine{margin-top:16px;border-top:1px solid #d9e0e9;padding-top:16px}.mine p{font-size:14px;color:#55606e;margin-bottom:10px}
+#qrBox{position:fixed;inset:0;background:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#qrBox img{width:min(84vw,62vh);height:auto}#qrBox .btn{max-width:320px}
+.center{text-align:center;padding:60px 10px}.center p{margin-bottom:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div id="wait" class="center"><p>명함을 불러오고 있어요…</p></div>
+ <div id="bad" class="center" hidden><p id="badText">사용할 수 없는 명함이에요.</p><a class="btn main" href="/biz/">🍱 업소용 용기 보기</a><a class="btn" href="tel:01054785289">📞 비에스컴퍼니 전화</a></div>
+ <div id="ok" hidden>
+  <img id="cardImg" alt="">
+  <h1 id="nm"></h1><p class="sub" id="sb"></p>
+  <div class="tip" id="inApp" hidden>카톡 안에서는 저장이 안 될 수 있어요. 인터넷으로 열면 바로 저장됩니다.<a class="btn" id="openOut">인터넷으로 열기</a></div>
+  <a class="btn main" id="shop">🍱 용기 보고 샘플 신청하기</a>
+  <button class="btn line" id="saveContact">📇 연락처 저장</button>
+  <button class="btn line" id="saveCard">🖼 명함 이미지 저장</button>
+  <p class="tip" id="tip" role="status" hidden></p>
+  <div class="row"><a class="btn" id="tel">📞 전화</a><a class="btn" id="sms">✉️ 문자</a></div>
+  <a class="btn kakao" id="kakao" target="_blank" rel="noopener" hidden>💬 카톡으로 문의</a>
+  <section class="mine"><p>명함 주인이 쓰는 메뉴예요.</p>
+   <button class="btn" id="showQr">📱 내 QR 크게 보여주기</button>
+   <div class="row"><button class="btn" id="saveQr">QR 이미지 저장</button><button class="btn" id="copy">명함 주소 복사</button></div></section>
+ </div>
+</main>
+<div id="qrBox" role="dialog" aria-label="QR 코드" hidden><img id="qrImg" alt="명함 QR 코드"><button class="btn" id="closeQr">닫기</button></div>
+<script src="qrcode.js"></script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyRgH-OFZW0FDn7lmcXTIXF0-QZzFcFDTRwIJj_HpvVoyVuqHF7CPJG2k4yOsWWSorJsA/exec';
+const HQ='01054785289', $=id=>document.getElementById(id);
+const key=(new URLSearchParams(location.search).get('c')||'').trim(), pageUrl='https://haenamgonggu.kr/biz/card/?c='+key;
+const ua=navigator.userAgent, isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), inKakao=/KAKAOTALK/i.test(ua);
+const telText=n=>n.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+let me=null, cardBlob=null, qrBlob=null;
+
+function show(id){['wait','bad','ok'].forEach(x=>$(x).hidden=x!==id)}
+function tip(t){$('tip').textContent=t;$('tip').hidden=false}
+function qrDraw(g,x,y,size,logo){
+ const q=qrcode(0,'H');q.addData(pageUrl);q.make();const n=q.getModuleCount(),m=Math.floor(size/n),o=Math.floor((size-m*n)/2);
+ g.fillStyle='#fff';g.fillRect(x,y,size,size);g.fillStyle='#000';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(x+o+c*m,y+o+r*m,m,m);
+ const w=size*.2,h=w*logo.height/logo.width,p=size*.012;g.fillStyle='#fff';g.fillRect(x+size/2-w/2-p,y+size/2-h/2-p,w+p*2,h+p*2);g.drawImage(logo,x+size/2-w/2,y+size/2-h/2,w,h);
+}
+function fit(g,text,max,size,weight){do{g.font=weight+' '+size+'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';size-=2}while(g.measureText(text).width>max&&size>20)}
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function draw(){
+ const [logo,bs]=await Promise.all([img('logo.png'),img('bs.png')]);
+ const c=document.createElement('canvas');c.width=1200;c.height=700;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,1200,700);g.fillStyle='#1d3f74';g.fillRect(0,590,1200,110);g.fillStyle='#ff6a00';g.fillRect(0,580,1200,10);
+ g.drawImage(logo,56,48,470,470*logo.height/logo.width);
+ g.textBaseline='alphabetic';g.fillStyle='#ff6a00';fit(g,me.title,620,34,'bold');g.fillText(me.title,64,268);
+ g.fillStyle='#111';fit(g,me.name,620,84,'bold');g.fillText(me.name,60,364);
+ g.fillStyle='#1d3f74';fit(g,telText(me.tel),620,62,'bold');g.fillText(telText(me.tel),62,450);
+ if(me.area){g.fillStyle='#55606e';fit(g,'담당 지역 '+me.area,620,30,'normal');g.fillText('담당 지역 '+me.area,64,510)}
+ g.fillStyle='#fff';fit(g,'식당·배달 포장용기  |  무료 샘플 신청 (택배비 착불)',1080,38,'bold');g.fillText('식당·배달 포장용기  |  무료 샘플 신청 (택배비 착불)',60,659);
+ qrDraw(g,738,60,410,bs);g.fillStyle='#333';g.textAlign='center';fit(g,'찍으면 용기 보기 · 연락처 저장',420,27,'bold');g.fillText('찍으면 용기 보기 · 연락처 저장',943,512);
+ cardBlob=await toBlob(c);$('cardImg').src=c.toDataURL('image/png');$('cardImg').alt=me.name+' 명함';
+ const k=document.createElement('canvas');k.width=900;k.height=1060;const h=k.getContext('2d');h.fillStyle='#fff';h.fillRect(0,0,900,1060);qrDraw(h,60,50,780,bs);
+ h.textAlign='center';h.fillStyle='#111';fit(h,me.name+' · '+telText(me.tel),800,50,'bold');h.fillText(me.name+' · '+telText(me.tel),450,910);h.fillStyle='#1d3f74';fit(h,'찍으면 용기 보기 · 샘플 신청 · 연락처 저장',800,36,'bold');h.fillText('찍으면 용기 보기 · 샘플 신청 · 연락처 저장',450,975);
+ qrBlob=await toBlob(k);$('qrImg').src=k.toDataURL('image/png');
+}
+async function saveImage(blob,name){
+ if(!blob){tip('이미지를 만들고 있어요. 잠시 뒤 다시 눌러 주세요.');return}
+ const f=new File([blob],name,{type:'image/png'});
+ if(isIOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')tip('위 명함 그림을 길게 눌러 저장해 주세요.')}return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ tip('저장했어요. 안 보이면 위 명함 그림을 길게 눌러 저장해 주세요.');
+}
+const esc=t=>String(t).replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,' ');
+function saveContact(){
+ const v=['BEGIN:VCARD','VERSION:3.0','N:'+esc(me.name)+';;;;','FN:'+esc(me.name+' (비에스컴퍼니 용기)'),'ORG:'+esc('(주)비에스컴퍼니'),'TITLE:'+esc(me.title),'TEL;TYPE=CELL:'+telText(me.tel),'URL:'+me.shop,'NOTE:'+esc('식당·배달 포장용기, 샘플 신청'),'END:VCARD'].join('\r\n')+'\r\n';
+ const u=URL.createObjectURL(new Blob([v],{type:'text/vcard;charset=utf-8'}));
+ if(isIOS)location.href=u;else{const a=document.createElement('a');a.href=u;a.download=me.name+'_비에스컴퍼니.vcf';document.body.appendChild(a);a.click();a.remove();tip('받은 파일을 누르면 연락처에 저장됩니다.')}
+ setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+function apply(d){
+ me={name:d.name,tel:d.phone||HQ,area:d.area||'',title:d.role==='팀장'?'업소용 용기 팀장':'업소용 용기 파트너',shop:'https://haenamgonggu.kr/biz/?ref='+d.ref};
+ document.title=me.name+' · 비에스컴퍼니 업소용 용기';$('nm').textContent=me.name;$('sb').textContent=me.title+' · '+telText(me.tel);
+ $('shop').href='/biz/?ref='+encodeURIComponent(d.ref);$('tel').href='tel:'+me.tel;$('sms').href='sms:'+me.tel;
+ if(/^https:\/\/(open|pf)\.kakao\.com\//.test(d.kakao||'')){$('kakao').href=d.kakao;$('kakao').hidden=false}
+ try{if(/^RD-\d{4,}$/.test(d.ref)){localStorage.setItem('haenamBizRef',d.ref);localStorage.setItem('haenamBizRefTime',String(Date.now()))}}catch(_){}
+ show('ok');return draw().catch(()=>tip('명함 그림을 만들지 못했어요. 새로고침해 주세요.'));
+}
+$('saveContact').onclick=saveContact;$('saveCard').onclick=()=>saveImage(cardBlob,me.name+'_명함.png');$('saveQr').onclick=()=>saveImage(qrBlob,me.name+'_QR.png');
+$('showQr').onclick=()=>{$('qrBox').hidden=false;$('closeQr').focus()};$('closeQr').onclick=()=>{$('qrBox').hidden=true};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(pageUrl);tip('명함 주소를 복사했어요. 카톡에 붙여넣어 보내 주세요.')}catch(_){prompt('이 주소를 복사해 주세요.',pageUrl)}};
+if(inKakao){$('inApp').hidden=false;$('openOut').href='kakaotalk://web/openExternal?url='+encodeURIComponent(pageUrl)}
+(async()=>{
+ if(!/^[a-z0-9]{12}$/.test(key)){show('bad');return}
+ const K='haenamBizCard_'+key;let old='';try{old=localStorage.getItem(K)||'';if(old)apply(JSON.parse(old))}catch(_){old=''}
+ try{
+  const d=await (await fetch(API+'?action=card&c='+key)).json();
+  if(!d.success){try{localStorage.removeItem(K)}catch(_){}show('bad');return}
+  const now=JSON.stringify(d);if(now!==old){try{localStorage.setItem(K,now)}catch(_){}await apply(d)}
+ }catch(_){if(!old){$('badText').textContent='명함을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';show('bad')}}
+})();
+</script>
+</body>
+</html>
