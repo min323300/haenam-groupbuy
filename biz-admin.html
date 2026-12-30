@@ -218,7 +218,10 @@ async function statsLink(id,mode,btn){
 async function copyCard(k,c,u,m){
  let ok=true;try{ok=(await fetch('/biz/'+k+'/'+c+'.jpg?t='+Date.now(),{method:'HEAD',cache:'no-store'})).status!==404}catch(_){}
  if(ok)return copy(u,m);
- toast('아직 이름 카드를 만드는 중입니다.\n등록하고 20~30분쯤 뒤에 다시 눌러 주세요.\n지금 보내면 카톡에 그림과 이름이 나오지 않습니다.');
+ const x=seller(c)||{},n=(s(x['이름'])+' '+s(x['직함'])).trim();
+ // 전에 복사한 다른 사람 주소가 남아 잘못 보내지지 않도록 안내 글로 바꿔 둠
+ try{await navigator.clipboard.writeText('['+n+' 링크는 아직 준비 중입니다. 잠시 뒤 관리자 페이지에서 다시 복사하세요]')}catch(_){}
+ alert(n+' 링크를 복사하지 않았습니다.\n\n이름 카드를 만드는 중입니다. 등록하고 20~30분쯤 뒤에 다시 눌러 주세요.');
 }
 function people(){
  const L=D.sellers.filter(x=>s(x['영업자코드'])!=='HQ-0000');
