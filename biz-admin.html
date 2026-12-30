@@ -18,9 +18,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
 header b{flex:1;font-size:17px}header button,header a{background:none;border:1px solid #ffffff66;color:#fff;border-radius:9px;padding:7px 11px;font-size:14px;text-decoration:none;cursor:pointer}
 nav{position:sticky;top:55px;z-index:4;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}
-nav button{flex:1 0 auto;min-width:62px;border:0;background:none;padding:12px 10px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button{flex:1 0 auto;min-width:50px;border:0;background:none;padding:12px 10px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 nav button[aria-current=true]{color:var(--navy);border-color:var(--navy)}
 nav i{font-style:normal;background:#d64518;color:#fff;border-radius:99px;font-size:12px;padding:1px 6px;margin-left:4px}
+@media(max-width:480px){nav button{padding:12px 6px;font-size:15px}nav i{margin-left:2px;padding:1px 5px}}
 main{max-width:920px;margin:0 auto;padding:16px 14px 110px}
 h2{font-size:19px;margin:22px 0 10px}h2:first-child{margin-top:4px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
@@ -45,6 +46,9 @@ input,select,textarea{width:100%;border:1px solid #b9c5d6;border-radius:10px;pad
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:12px 18px;max-width:88vw;z-index:9;font-size:15px;white-space:pre-line}
 #login{max-width:380px;margin:12vh auto 0;padding:0 18px}#login h1{font-size:22px;color:var(--navy)}
 .empty{text-align:center;color:var(--sub);padding:34px 0}
+.bars{display:grid;grid-template-columns:minmax(76px,max-content) 1fr;gap:12px 12px;align-items:center}.bars .n{font-weight:700;font-size:15px;line-height:1.3;max-width:120px}.bars .n small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.bars .t{display:flex;align-items:center;gap:8px;border-left:1px solid #b9c5d6;min-height:30px}.bars .f{height:20px;background:var(--navy);border-radius:0 4px 4px 0;flex:none}.bars .v{font-size:14.5px;font-weight:700;white-space:nowrap}.bars .v.z{color:var(--sub);font-weight:400;padding-left:8px}
+.wide{overflow-x:auto}.wide td,.wide th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.wide td:first-child,.wide th:first-child{text-align:left}.wide th{font-size:13.5px;color:var(--sub)}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;border-top:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right}
 :focus-visible{outline:3px solid #f59f3a;outline-offset:1px}
 </style>
@@ -73,7 +77,7 @@ const num=v=>Number(s(v).replace(/[^\d.-]/g,''))||0, won=v=>Math.round(num(v)).t
 const tel=v=>{let n=s(v).replace(/\D/g,'');if(/^1\d{8,9}$/.test(n))n='0'+n;return n}, telText=v=>tel(v).replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
 const month=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,7);
 const COURIERS=['CJ대한통운','한진택배','로젠택배','롯데택배','우체국택배','경동택배','대신택배'];
-let token='',D=null,tab='today',dirty={},filt={sample:'할 일',order:'할 일',prod:'전체'},q='',feeMonth=month(),edit='';
+let token='',D=null,tab='today',dirty={},filt={sample:'할 일',order:'할 일',prod:'전체',when:'이번 달',what:'매출',who:'사람별'},q='',feeMonth=month(),edit='';
 try{token=localStorage.getItem(TK)||''}catch(_){}
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3600)}
 async function call(action,o){
@@ -110,8 +114,8 @@ function go(t,f){tab=t;if(f)filt[t]=f;q='';edit='';render();window.scrollTo(0,0)
 function render(){
  if(!D)return;
  const n={sample:D.samples.filter(todoSample).length,order:D.orders.filter(todoOrder).length};
- $('nav').innerHTML=[['today','오늘'],['sample','샘플'],['order','주문'],['prod','상품'],['people','사람'],['fee','수수료']].map(([k,t])=>`<button onclick="go('${k}')" aria-current="${tab===k}">${t}${n[k]?`<i>${n[k]}</i>`:''}</button>`).join('');
- $('main').innerHTML={today,sample,order,prod:prodTab,people,fee}[tab]();bar();
+ $('nav').innerHTML=[['today','오늘'],['sample','샘플'],['order','주문'],['prod','상품'],['people','사람'],['rank','실적'],['fee','수수료']].map(([k,t])=>`<button onclick="go('${k}')" aria-current="${tab===k}">${t}${n[k]?`<i>${n[k]}</i>`:''}</button>`).join('');
+ $('main').innerHTML={today,sample,order,prod:prodTab,people,rank,fee}[tab]();bar();
 }
 function today(){
  const m=month(),paid=D.orders.filter(o=>s(o['입금상태'])==='입금확인'),mine=paid.filter(o=>s(o['입금확인일']).slice(0,7)===m),S=(a,k)=>a.reduce((x,o)=>x+num(o[k]),0);
@@ -220,6 +224,26 @@ function people(){
   <div class="acts">${card?`<a class="b p" target="_blank" rel="noopener" href="${card}">QR 명함 열기</a><button class="b" onclick="copy('${card}','명함 주소를 복사했습니다.')">명함 주소 복사</button>`:`<span class="meta">QR 명함 주소가 없습니다. 시트 메뉴 ③을 눌러 주세요.</span>`}<button class="b" onclick="copy('${e(link)}','개인 링크를 복사했습니다.')">개인 링크 복사</button><button class="b" onclick="edit='${C}';render()">고치기</button>
   <button class="b" onclick="statsLink('${C}',0,this)">📊 실적 주소 복사</button><button class="b" onclick="statsLink('${C}',1,this)">실적 화면 보기</button><button class="b" onclick="statsLink('${C}',2,this)">실적 주소 바꾸기</button>
   <button class="b ${on?'d':''}" onclick="one('영업자','${C}',{'상태':'${on?'중지':'활동'}'},'${on?'중지':'활동으로 변경'}했습니다.',this,${on?`'중지하면 개인 링크와 QR 명함이 작동하지 않습니다. 중지할까요?'`:'0'})">${on?'중지':'다시 활동'}</button></div></article>`}).join('')||'<p class="empty">아직 등록한 사람이 없습니다.</p>');
+}
+
+/* ---------- 실적 비교 ---------- */
+const RANK={'매출':['sales',won],'주문':['orders',v=>v+'건'],'새 거래처':['shops',v=>v+'곳'],'샘플 신청':['samples',v=>v+'건']};
+function rankRows(){
+ const now=month(),pm=new Date(now+'-15T00:00:00Z');pm.setUTCMonth(pm.getUTCMonth()-1);const last=pm.toISOString().slice(0,7),all=filt.when==='전체',want=filt.when==='지난달'?last:now,hit=d=>all||s(d).slice(0,7)===want;
+ const by={},row=c=>by[c]=by[c]||{c,sales:0,orders:0,shops:0,samples:0},HQ='HQ-0000',known=c=>seller(c)?s(c):HQ,leadOf=c=>{const x=seller(c);return filt.who==='팀별'&&x&&seller(x['소속팀장코드'])?s(x['소속팀장코드']):c},at=c=>row(leadOf(known(c)));
+ D.sellers.forEach(x=>{const c=s(x['영업자코드']);if(c&&s(x['이름'])&&s(x['상태'])==='활동')row(leadOf(c))});
+ const own={};D.customers.forEach(c=>{const w=s(c['담당영업자코드']);own[s(c['거래처번호'])]=w;if(s(c['첫거래일'])&&hit(c['첫거래일']))at(w).shops++;if(all&&num(c['누적매출']))at(w).sales+=num(c['누적매출'])});
+ D.orders.forEach(o=>{if(s(o['입금상태'])!=='입금확인'||!hit(o['입금확인일']))return;const x=at(own[s(o['거래처번호'])]||o['유입링크코드']);x.orders++;if(!all)x.sales+=num(o['상품금액'])-num(o['반품금액'])});
+ D.samples.forEach(x=>{if(s(x['상태'])!=='취소'&&hit(x['신청일시']))at(x['영업자코드']).samples++});
+ return Object.values(by).filter(x=>x.c!==HQ||x.sales||x.orders||x.shops||x.samples);
+}
+function rank(){
+ const [k,f]=RANK[filt.what],L=rankRows().sort((a,b)=>b[k]-a[k]||b.sales-a.sales||b.samples-a.samples),max=Math.max(0,...L.map(x=>x[k])),sum=j=>L.reduce((a,x)=>a+x[j],0),teams=D.sellers.some(x=>seller(x['소속팀장코드']));
+ const nm=x=>{const v=seller(x.c)||{};return x.c==='HQ-0000'?['본사','링크 없이 온 주문']:[s(v['이름'])+(filt.who==='팀별'&&s(v['구분'])==='팀장'?' 팀':''),[s(v['직함'])||s(v['구분']),s(v['상태'])==='활동'?'':s(v['상태'])].filter(Boolean).join(' · ')]};
+ return chips('when',['이번 달','지난달','전체'])+chips('what',Object.keys(RANK))+(teams?chips('who',['사람별','팀별']):'')
+ +`<div class="card"><h2 style="margin:0 0 2px">${filt.when} ${filt.what}</h2><p class="meta" style="margin:0 0 14px">모두 합쳐 <b>${f(sum(k))}</b>${max?'':' · 아직 기록이 없습니다'}</p><div class="bars">${L.map(x=>{const [n,m]=nm(x),v=x[k];return `<div class="n">${e(n)}<small>${e(m)}</small></div><div class="t" title="${e(n)} ${f(v)}${sum(k)>0?' ('+Math.round(v/sum(k)*100)+'%)':''}">${v>0?`<span class="f" style="width:calc((100% - 112px)*${Math.max(.01,v/max).toFixed(4)})"></span><span class="v">${f(v)}</span>`:`<span class="v z">${f(v)}</span>`}</div>`}).join('')}</div></div>
+ <div class="card wide"><table><tr><th>이름</th><th>매출</th><th>주문</th><th>새 거래처</th><th>샘플</th></tr>${L.map(x=>`<tr><td>${e(nm(x)[0])}</td><td>${won(x.sales)}</td><td>${x.orders}건</td><td>${x.shops}곳</td><td>${x.samples}건</td></tr>`).join('')}<tr><th>합계</th><th>${won(sum('sales'))}</th><th>${sum('orders')}건</th><th>${sum('shops')}곳</th><th>${sum('samples')}건</th></tr></table></div>
+ <p class="meta">매출은 입금이 확인된 상품금액에서 반품을 뺀 금액이고, 배송비는 넣지 않습니다. 업소를 맡은 담당자의 실적으로 셉니다.${filt.when==='전체'&&(D.orders.length>=500||D.samples.length>=500)?' 전체 기간의 주문과 샘플 건수는 최근 500건까지만 셉니다.':''}</p>`;
 }
 
 /* ---------- 수수료 ---------- */
