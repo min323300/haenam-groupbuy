@@ -850,10 +850,10 @@ async function loadProducts(){
   const r=await fetch(SHOP_API_URL+'?action=products&t='+Date.now());
   const data=await r.json();
   if(data.success===false)throw new Error(data.message||'상품 조회 실패');
-  const openCode=BIZ_SITE?bizDetailCode:'', before=openCode?JSON.stringify(productByCode(openCode)):'';
+  const openCode=BIZ_SITE?bizDetailCode:'', before=openCode?bizKakao+JSON.stringify(productByCode(openCode)):'';
   products=Array.isArray(data.products)?data.products:[]; if(BIZ_SITE)setBizKakao(data.kakao);
   // 저장본으로 먼저 연 상세 화면은 사진·가격이 바뀌었으면 새 정보로 다시 그립니다
-  if(openCode&&productByCode(openCode)&&JSON.stringify(productByCode(openCode))!==before)openBizDetail(openCode);
+  if(openCode&&productByCode(openCode)&&bizKakao+JSON.stringify(productByCode(openCode))!==before)openBizDetail(openCode);
   renderProducts(); openProductFromUrl(); deepLinkDone=true;
   // 저장본으로 먼저 연 팝업이 있으면 최신 상품 정보로 바꾸고 네이버페이 버튼을 다시 그립니다.
   if(currentProduct){const fresh=products.find(x=>s(x.productCode)===s(currentProduct.productCode));if(fresh){currentProduct=fresh;try{renderNpayBox(fresh)}catch(_){}}}
