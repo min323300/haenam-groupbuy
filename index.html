@@ -22,7 +22,7 @@
 (function(){try{if(!(new URLSearchParams(location.search).get('site')==='biz'||/^\/biz(\/|$)/.test(location.pathname)))return;
 var d=document,q=function(s){return d.querySelector(s)},ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),m=q('link[rel="manifest"]');
 if(ios)m.remove();else m.href='/biz/manifest.webmanifest';
-q('link[rel="apple-touch-icon"]').href='/biz/apple-touch-icon.png';q('meta[name="apple-mobile-web-app-title"]').content='포장용기';q('meta[name="theme-color"]').content='#1d3f74';}catch(_){}})();</script>
+q('link[rel="icon"]').href='/biz/favicon.png';d.title='비에스컴퍼니 업소용 용기 | 식당·배달 포장용기';q('link[rel="apple-touch-icon"]').href='/biz/apple-touch-icon.png';q('meta[name="apple-mobile-web-app-title"]').content='포장용기';q('meta[name="theme-color"]').content='#1d3f74';}catch(_){}})();</script>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -577,10 +577,10 @@ const BIZ_API_URL='https://script.google.com/macros/s/AKfycbyRgH-OFZW0FDn7lmcXTI
 const SHOP_API_URL=BIZ_SITE?BIZ_API_URL:API_URL;
 if(BIZ_SITE){try{const u=new URL(location.href);u.searchParams.delete('site');u.searchParams.delete('cat');history.replaceState(null,'','/biz/'+u.search+u.hash);}catch(_){}}
 if(BIZ_SITE){try{
-  document.title='해남공구마켓 업소용 | 식당·배달 포장용기';
+  document.title='비에스컴퍼니 업소용 용기 | 식당·배달 포장용기';
   document.body.classList.add('biz-site');
   const q=(sel)=>document.querySelector(sel);
-  const logo=q('header .logo span'); if(logo) logo.innerHTML='해남공구마켓 <b class="biz-badge">업소용</b><small>식당·배달 업소용 포장용기 · 사업자 가격</small>';
+  const logo=q('header .logo span'); if(logo){ logo.innerHTML='<img src="/biz/card/logo.png" alt="비에스컴퍼니" class="biz-logo" width="932" height="250"><b class="biz-badge">업소용</b><small>식당·배달 업소용 포장용기 · 사업자 가격</small>'; const lm=q('header .logo-mark'); if(lm)lm.remove(); }
   const lg=q('header .logo'); if(lg) lg.onclick=()=>{location.href='/biz/'};
   const si=document.getElementById('productSearch'); if(si) si.placeholder='용기 찾기 (도시락, 탕용기)';
   document.querySelectorAll('header .header-link').forEach(a=>{ if(/진행 공구/.test(a.textContent)){ a.textContent='🎁 샘플 신청'; a.href='#'; a.onclick=(ev)=>{ev.preventDefault();openSampleModal();}; const c=document.createElement('a'); c.className='header-link'; c.href='#'; c.innerHTML='🛒 장바구니 <b class="cart-count" hidden></b>'; c.onclick=(ev)=>{ev.preventDefault();openCart();}; a.after(c); const k=document.createElement('a'); k.className='header-link biz-kakao'; k.hidden=true; k.href='#'; k.innerHTML='<svg class="kakao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l4-2.4c.5.1 1 .1 1.5.1 4.9 0 9-3.1 9-7s-4.1-6.7-9-6.7z"/></svg>카톡 문의'; k.onclick=(ev)=>{ev.preventDefault();askBizKakao('');}; c.after(k); } });
@@ -604,9 +604,9 @@ if(BIZ_SITE){try{
   document.querySelectorAll('#consentPrivacyBody tr td')[1].textContent='주문 접수, 거래처 확인, 세금계산서 발행, 입금 확인, 상품 배송, 주문 관련 안내 및 고객 상담';
   document.querySelectorAll('.of-notice li').forEach(li=>{ if(/신선 농수산물/.test(li.textContent)) li.innerHTML='교환·반품은 <b>보내시기 전에 고객센터(010-5478-5289)로 먼저 연락</b>해 주세요.'; });
   const sh=q('#products .section-head'); if(sh) sh.style.display='none';
-  const ft=q('footer > div'); if(ft) ft.innerHTML='해남공구마켓 업소용 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
+  const ft=q('footer > div'); if(ft) ft.innerHTML='㈜비에스컴퍼니 업소용 용기 · 식당·배달 업소용 포장용기 &nbsp;|&nbsp; <a href="/" style="color:#fff">🌾 농수산물 공동구매 보러가기</a>';
   const st=document.createElement('style');
-  st.textContent='.biz-a2hs{display:flex;align-items:center;width:100%;max-width:520px;margin:0 0 14px;background:#fff;border:1.5px solid #1d3f74;border-radius:14px}.biz-a2hs .m{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;border:0;background:none;text-align:left;font-family:inherit;color:#1d2b3a;cursor:pointer}.biz-a2hs .x{border:0;background:none;color:#8a94a0;font-size:16px;width:42px;align-self:stretch;cursor:pointer}.biz-a2hs img{width:42px;height:42px;border-radius:10px;border:1px solid #d9e0ea}.biz-a2hs span{flex:1;min-width:0}.biz-a2hs b{display:block;font-size:15px}.biz-a2hs small{display:block;font-size:12.5px;color:#5f6b61;margin-top:2px}.biz-a2hs i{font-style:normal;font-weight:800;font-size:14px;background:#1d3f74;color:#fff;border-radius:999px;padding:9px 14px;white-space:nowrap}.biz-site .a2hs-bar img,.biz-site .a2hs-modal .ic{border:1px solid #d9e0ea}.biz-site .a2hs-bar .go{background:#1d3f74}.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}.biz-hint{font-size:13px;color:#5f6b61;margin:4px 0 10px;line-height:1.5}#bizOrderBox{padding:4px 14px 12px;margin-bottom:12px;background:#f3f6fb;border:1px solid #d5deeb;border-radius:12px}';
+  st.textContent='.biz-logo{height:42px;width:auto;vertical-align:middle}@media(max-width:760px){.biz-logo{height:34px}}.biz-a2hs{display:flex;align-items:center;width:100%;max-width:520px;margin:0 0 14px;background:#fff;border:1.5px solid #1d3f74;border-radius:14px}.biz-a2hs .m{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;border:0;background:none;text-align:left;font-family:inherit;color:#1d2b3a;cursor:pointer}.biz-a2hs .x{border:0;background:none;color:#8a94a0;font-size:16px;width:42px;align-self:stretch;cursor:pointer}.biz-a2hs img{width:42px;height:42px;border-radius:10px;border:1px solid #d9e0ea}.biz-a2hs span{flex:1;min-width:0}.biz-a2hs b{display:block;font-size:15px}.biz-a2hs small{display:block;font-size:12.5px;color:#5f6b61;margin-top:2px}.biz-a2hs i{font-style:normal;font-weight:800;font-size:14px;background:#1d3f74;color:#fff;border-radius:999px;padding:9px 14px;white-space:nowrap}.biz-site .a2hs-bar img,.biz-site .a2hs-modal .ic{border:1px solid #d9e0ea}.biz-site .a2hs-bar .go{background:#1d3f74}.biz-site header{border-bottom:3px solid #1d3f74}.biz-site .logo span{color:#1d3f74}.biz-badge{display:inline-block;background:#1d3f74;color:#fff;font-size:13px;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:4px}.biz-site footer{background:#1d3f74}.biz-site .seo-list{display:none}.biz-site #products{padding-top:18px}.biz-hint{font-size:13px;color:#5f6b61;margin:4px 0 10px;line-height:1.5}#bizOrderBox{padding:4px 14px 12px;margin-bottom:12px;background:#f3f6fb;border:1px solid #d5deeb;border-radius:12px}';
   document.head.appendChild(st);
 }catch(_){}}
 
@@ -1505,17 +1505,18 @@ async function shareProduct(code){
  const name=groupOf(p)||p.productName||'공구 상품';
  const price=isFinite(minPrice)?money(minPrice)+(sib.length>1?'~':'')+' (택배비 포함)':'';
  const url=await shareLinkFor(p);
- const text='[해남공구마켓 공동구매]\n'+name+(price?'\n'+price:'')+'\n\n👇 상품 보고 주문하기';
+ const shop=BIZ_SITE?'비에스컴퍼니 업소용 용기':'해남공구마켓 공동구매';
+ const text='['+shop+']\n'+name+(price?'\n'+price:'')+'\n\n👇 상품 보고 주문하기';
  try{if(window.trackOrderStep)window.trackOrderStep('share',p)}catch(_){}
  if(await loadKakaoSdk()){
   try{
    const lead=leaderOf(p); const img=s(imageUrl(lead.image||p.image,'w800')||'');
-   window.Kakao.Share.sendDefault({objectType:'feed',content:{title:name+(price?' · '+price:''),description:'해남공구마켓 공동구매 · '+(remainText(p)||'원하는 날 받아보세요'),imageUrl:/^https?:/.test(img)?img:location.origin+'/share.png?v=2',link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'상품 보고 주문하기',link:{mobileWebUrl:url,webUrl:url}}]});
+   window.Kakao.Share.sendDefault({objectType:'feed',content:{title:name+(price?' · '+price:''),description:shop+' · '+(BIZ_SITE?'무료 샘플 신청':remainText(p)||'원하는 날 받아보세요'),imageUrl:/^https?:/.test(img)?img:location.origin+(BIZ_SITE?'/share-biz2.jpg':'/share.png?v=2'),link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:'상품 보고 주문하기',link:{mobileWebUrl:url,webUrl:url}}]});
    return;
   }catch(_){}
  }
  if(navigator.share){
-  try{await navigator.share({title:name+' | 해남공구마켓',text:text,url:url});return}
+  try{await navigator.share({title:name+' | '+(BIZ_SITE?'비에스컴퍼니':'해남공구마켓'),text:text,url:url});return}
   catch(err){if(err&&err.name==='AbortError')return}
  }
  try{await navigator.clipboard.writeText(text+'\n'+url);shareToast('상품 링크를 복사했어요. 카톡 대화창에 붙여넣어 보내 주세요.')}
