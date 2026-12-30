@@ -3,7 +3,7 @@
 name: 업소용 영업자 페이지
 on:
   schedule:
-    - cron: '13,43 * * * *'
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
