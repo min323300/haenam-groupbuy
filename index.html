@@ -588,7 +588,12 @@ if(BIZ_SITE){try{
   ['.hero','.stats','#alertBar','.alert-link','#ask','#partner-join','#reviews','#supplier-partnership','#refBanner'].forEach(sel=>{const el=q(sel); if(el){el.hidden=true; el.style.display='none';}});
   document.querySelectorAll('#a2hsBar img,#a2hsModal .ic').forEach(i=>{i.src='/biz/icon-192.png'});
   q('#a2hsHead').style.display='none'; // 업소용은 아래의 글씨 있는 버튼을 항상 보여줌
-  if(!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)){ const ab=document.createElement('button'); ab.type='button'; ab.id='bizA2hs'; ab.className='biz-a2hs'; ab.innerHTML='<img src="/biz/icon-192.png" alt=""><span><b>홈 화면에 추가</b><small>아이콘만 눌러 바로 주문하세요</small></span><i>추가하기</i>'; ab.onclick=()=>a2hsOpen(); q('#products').prepend(ab); }
+  // 안드로이드에서 공구마켓 앱이 깔려 있으면 /biz 링크도 그 앱 안에서 열림 → 업소용 앱으로 켠 것인지 구분
+  const bizStand=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  try{ if(bizStand&&new URLSearchParams(location.search).get('utm_source')==='homescreen') sessionStorage.setItem('bizApp','1'); }catch(_){}
+  let bizApp=false; try{ bizApp=sessionStorage.getItem('bizApp')==='1'; }catch(_){}
+  window.BIZ_IN_SHOP_APP=bizStand&&!bizApp&&/Android/i.test(navigator.userAgent);
+  if(!bizStand||window.BIZ_IN_SHOP_APP){ const ab=document.createElement('button'); ab.type='button'; ab.id='bizA2hs'; ab.className='biz-a2hs'; ab.innerHTML='<img src="/biz/icon-192.png" alt=""><span><b>홈 화면에 추가</b><small>아이콘만 눌러 바로 주문하세요</small></span><i>추가하기</i>'; ab.onclick=()=>a2hsOpen(); q('#products').prepend(ab); }
   q('#a2hsBar b').textContent='포장용기 바로가기'; q('#a2hsBar small').textContent='홈 화면에 추가하면 다음 주문이 편해요!';
   q('#bizOrderBox').style.display='block'; q('#orderButton').textContent='주문하기'; q('#taxCompany').style.display='none';
   document.querySelectorAll('#qty option').forEach(o=>{o.textContent=o.value+'박스'});
@@ -2512,6 +2517,10 @@ loadBusinessFooter();
   if(isAndroid){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return;}
   navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>alert('주소를 복사했어요. 사파리에서 붙여넣어 열어 주세요.'),()=>{});
  };
+ window.bizCopyAddr=async function(b){
+  const ref=getPartnerRef(),url='https://haenamgonggu.kr/biz/'+(ref?'?ref='+encodeURIComponent(ref):'');
+  try{await navigator.clipboard.writeText(url);b.textContent='✓ 복사했어요. 이제 크롬을 여세요';}catch(_){prompt('아래 주소를 길게 눌러 복사하세요',url);}
+ };
  window.a2hsOpen=async function(){
   keepRef();
   if(deferred){
@@ -2520,7 +2529,9 @@ loadBusinessFooter();
    deferred=null; return;
   }
   const g=document.getElementById('a2hsGuide');
-  if(inApp){
+  if(window.BIZ_IN_SHOP_APP){
+   g.innerHTML='<p>지금은 <b>해남공구마켓 앱</b> 안에서 열려 있어요.<br>크롬에서 열어야 추가할 수 있어요.</p><button type="button" class="big kakao" onclick="bizCopyAddr(this)">주소 복사하기</button><ol style="margin-top:14px"><li>위 버튼으로 <b>주소를 복사</b>하세요</li><li><b>크롬 앱</b>을 직접 열고 주소창에 <b>붙여넣어</b> 이동하세요</li><li>맨 위 <b>[추가하기]</b>를 누르세요</li></ol>';
+  }else if(inApp){
    g.innerHTML='<p>지금은 '+(inKakao?'카카오톡':'앱')+' 안에서 열려 있어서 바로 추가할 수 없어요.<br><b>'+(isIOS?'사파리로':'크롬으로')+'</b> 열어서 추가해 주세요.</p>'
     +'<button type="button" class="big kakao" onclick="a2hsOpenExternal()">'+(isIOS?'사파리로':'크롬으로')+' 열기</button>'
     +'<div class="hint">'+(isIOS?'안 열리면 오른쪽 아래 ⋯ 또는 공유 버튼 → "Safari로 열기"를 눌러 주세요.':'안 열리면 오른쪽 위 ⋮ → "다른 브라우저로 열기"를 눌러 주세요.')+'</div>';
