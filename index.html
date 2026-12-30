@@ -247,7 +247,7 @@ main>.section-head{display:none}
  <div><b>🎁 처음이신 사장님께 샘플을 보내드려요</b><span>샘플은 무료, 택배비는 착불이에요. 신청하시면 담당자가 먼저 전화드리고 맞는 용기로 골라 보내드려요.</span></div>
  <button type="button" onclick="openSampleModal()">샘플 신청하기</button>
 </section>
-<style>.biz-sample{margin:22px 0 0;padding:20px 22px;background:#1d3f74;color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.biz-sample b{display:block;font-size:18px;margin-bottom:4px}.biz-sample span{font-size:14px;opacity:.9}.biz-sample button{flex:none;background:#ffd84d;color:#1d3f74;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:800;cursor:pointer}@media(max-width:700px){.biz-sample{flex-direction:column;align-items:stretch;text-align:center}.biz-sample b{font-size:16px}}
+<style>.biz-code{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 2px;font-size:14px;color:#4a554c}.biz-code b{color:#1d3f74;white-space:nowrap}.biz-code button{flex:none;min-width:58px;min-height:36px;padding:0 10px;border:1px solid #1d3f74;border-radius:9px;background:#fff;color:#1d3f74;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}@media(max-width:700px){.biz-code{font-size:12px;flex-wrap:wrap}.biz-code button{width:100%}}.biz-sample{margin:22px 0 0;padding:20px 22px;background:#1d3f74;color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}.biz-sample b{display:block;font-size:18px;margin-bottom:4px}.biz-sample span{font-size:14px;opacity:.9}.biz-sample button{flex:none;background:#ffd84d;color:#1d3f74;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:800;cursor:pointer}@media(max-width:700px){.biz-sample{flex-direction:column;align-items:stretch;text-align:center}.biz-sample b{font-size:16px}}
 .sample-modal-card label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}.sample-modal-card input,.sample-modal-card select,.sample-modal-card textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #ccd3cc;border-radius:9px;font-size:15px;font-family:inherit}.sample-modal-card textarea{min-height:70px}.sample-modal-card .sm-addr-row{display:flex;gap:8px}.sample-modal-card .sm-addr-row input{flex:1}.sample-modal-card .sm-addr-row button{flex:none;width:auto;padding:0 18px}.sample-modal-card .of-gap{margin-top:8px}.sample-chips{display:flex;flex-wrap:wrap;gap:6px}.sample-chips label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:500;border:1px solid #d5deeb;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}.sample-chips input{width:auto}.sample-agree{margin-top:14px;background:#f5f7fa;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}.sample-agree label{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:6px 0}.sample-agree input{width:auto;margin-top:3px}.sample-agree small{display:block;color:#666;font-weight:400}.sample-flow{background:#eef3fb;border:1px solid #d5deeb;border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.7;color:#1d3f74}.sample-submit{margin-top:16px;width:100%;background:#1d3f74;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}</style>
 <section class="biz-info" id="bizInfo" hidden>
  <h3>🏪 업소용 주문 안내</h3>
@@ -324,6 +324,7 @@ main>.section-head{display:none}
     <input id="smAddrBase" class="of-gap" placeholder="주소 검색 버튼을 눌러 주세요" readonly onclick="openSamplePostcode()">
     <input id="smAddrDetail" class="of-gap" maxlength="60" placeholder="상세 주소 (동·호수·층 등)" autocomplete="address-line2">
     <div id="smAddrGuide" class="addr-guide">👆 동·호수 등 상세 주소를 입력해 주세요</div>
+    <label for="smCodes">원하는 상품번호 <span style="font-weight:400;color:#888">(선택 · 복사한 번호가 자동으로 들어가요)</span></label><input id="smCodes" maxlength="110" autocomplete="off" placeholder="예: BZ-0187, BZ-0186" oninput="sampleCodeInfo()" onpaste="setTimeout(()=>{const c=bizCodesIn(this.value);if(c.length)this.value=c.join(', ');sampleCodeInfo()},0)"><div id="smCodesInfo" style="font-size:13px;line-height:1.6;color:#1d3f74;margin-top:4px"></div>
     <label>받아보고 싶은 용기 <span style="font-weight:400;color:#888">(여러 개 선택 가능)</span></label><div class="sample-chips" id="smKinds"></div>
     <label>통화 편한 시간</label><select id="smCallTime" required><option value="">선택해 주세요</option><option>오전 (9~11시)</option><option>오후 (14~17시)</option><option>저녁 (장사 끝난 뒤)</option><option>아무 때나</option></select>
     <label>한 달 사용량 <span style="font-weight:400;color:#888">(대략, 선택)</span></label><select id="smQty"><option value="">모르겠어요</option><option>1,000개 미만</option><option>1,000~3,000개</option><option>3,000~10,000개</option><option>10,000개 이상</option></select>
@@ -717,14 +718,16 @@ document.getElementById('sampleForm').addEventListener('submit',async ev=>{
   if(!v('smAddrDetail'))throw new Error('상세 주소(동·호수·층)를 적어 주세요.');
   if(!/^0\d{8,10}$/.test(phone))throw new Error('연락처를 정확히 적어 주세요.');
   if(!document.getElementById('smPrivacy').checked)throw new Error('개인정보 수집·이용에 동의해 주세요.');
-  const kinds=[...document.querySelectorAll('#smKinds input:checked')].map(x=>x.value);
+  const codes=bizCodesIn(v('smCodes'));
+  if(codes.length>SAMPLE_CODE_MAX)throw new Error('상품번호는 한 번에 '+SAMPLE_CODE_MAX+'개까지 적어 주세요.');
+  const kinds=[...(codes.length?codes:[v('smCodes')].filter(Boolean)),...[...document.querySelectorAll('#smKinds input:checked')].map(x=>x.value)];
   btn.disabled=true;btn.textContent='신청 중...';msg.className='msg ok';msg.textContent='신청을 보내고 있습니다.';
   const payload={action:'bizSampleAdd',companyName:v('smCompany'),bizType:v('smType'),name:v('smName'),phone:v('smPhone'),address:'['+v('smZip')+'] '+v('smAddrBase')+' '+v('smAddrDetail'),kinds:kinds.join(', '),monthlyQty:v('smQty'),callTime:v('smCallTime'),memo:v('smMemo'),privacyAgreed:true,marketingAgreed:document.getElementById('smMarketing').checked,website:v('smWebsite'),partnerCode:getPartnerRef()};
   const lic=document.getElementById('smLicense').files[0]; if(lic) payload.licenseImage=await licensePhoto(lic);
   const r=await fetch(SHOP_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
   const d=await r.json(); if(!d||d.success===false)throw new Error((d&&d.message)||'신청을 보내지 못했습니다.');
   msg.className='msg ok';msg.textContent='✅ 신청이 접수됐어요! 1~2일 안에 담당자가 전화드릴게요. (샘플 무료 · 택배비 착불)';
-  document.getElementById('sampleForm').reset();
+  document.getElementById('sampleForm').reset();sampleCodeInfo();
   try{if(window.trackOrderStep)window.trackOrderStep('biz_sample_done',null)}catch(_){}
   setTimeout(closeSampleModal,2500);
  }catch(err){msg.className='msg err';msg.textContent=err.message||String(err);}
@@ -836,7 +839,7 @@ async function loadProducts(){
 const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 function choOf(str){return Array.from(s(str)).map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('')}
 function normQ(str){return s(str).toLowerCase().replace(/\s+/g,'')}
-function searchTextOf(p){return [groupOf(p)||p.productName,p.productName,productMeta(p,'cardDesc'),s(p.description)].join(' ')}
+function searchTextOf(p){return [isBiz(p)?p.productCode:'',groupOf(p)||p.productName,p.productName,productMeta(p,'cardDesc'),s(p.description)].join(' ')}
 function matchScore(p,q){
  const nq=normQ(q); if(!nq) return 1;
  const name=normQ(groupOf(p)||p.productName), all=normQ(searchTextOf(p));
@@ -1001,12 +1004,31 @@ function setCategory(c){
 function toggleBizDrop(ev,c){ev.stopPropagation();const d=document.querySelector(`.biz-drop[data-drop="${c}"]`);const open=d&&!d.classList.contains('open');document.querySelectorAll('.biz-drop.open').forEach(x=>x.classList.remove('open'));if(d&&open)d.classList.add('open');}
 document.addEventListener('click',()=>document.querySelectorAll('.biz-drop.open').forEach(x=>x.classList.remove('open')));
 function setBizSub(c,d){currentBizSub=c;currentBizDetail=d||'';renderProducts();try{if(window.trackOrderStep)window.trackOrderStep('bizsub_'+c,null)}catch(_){}}
+/* 2026-12-30 상품번호 복사: 복사한 번호는 샘플 신청서에도 자동으로 들어갑니다 (최대 10개) */
+const SAMPLE_CODE_MAX=10;
+function bizCodesIn(text){return [...new Set((s(text).toUpperCase().match(/BZ-?\d{4}/g)||[]).map(x=>'BZ-'+x.slice(-4)))]}
+function sampleCodeInfo(){
+ const box=document.getElementById('smCodes'), info=document.getElementById('smCodesInfo'); if(!box||!info)return;
+ info.innerHTML=bizCodesIn(box.value).map(c=>{const p=products.find(x=>s(x.productCode)===c);return p?`✓ ${e(c)} ${e(p.productName)}`:`<span style="color:#b3261e">${e(c)} 없는 번호예요</span>`}).join('<br>');
+}
+async function copyBizCode(code,btn){
+ let ok=false;
+ try{await navigator.clipboard.writeText(code);ok=true}catch(_){
+  try{const a=document.createElement('textarea');a.value=code;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}
+ }
+ const box=document.getElementById('smCodes'), list=bizCodesIn(box.value); let added=list.includes(code);
+ if(!added&&list.length<SAMPLE_CODE_MAX){list.push(code);box.value=list.join(', ');added=true}
+ sampleCodeInfo();
+ btn.textContent=ok?'복사됨 ✓':'담김 ✓';setTimeout(()=>btn.textContent='복사',1500);
+ shareToast((ok?code+' 복사했어요. ':'')+(added?'샘플 신청서에도 넣어 두었어요.':'샘플은 한 번에 '+SAMPLE_CODE_MAX+'개까지 담을 수 있어요.'));
+}
 function bizCardHtml(p){
    const sib=siblingsOf(p), st=stateOf(p), img=imageUrl(p.image,'w600'), old=Number(p.normalPrice||0), price=Number(p.salePrice||0);
    const open=st==='판매중'?` onclick="openProduct('${e(p.productCode)}')" style="cursor:pointer"`:'';
    return `<article class="product" data-card="${e(p.productCode)}">
     <div class="imgbox"${open}>${img?`<img src="${e(img)}" alt="${e(p.productName)}">`:'<div class="noimg">📦</div>'}${st!=='판매중'?`<span class="status ${st==='종료'?'end':'ready'}">${st==='종료'?'판매종료':'준비중'}</span>`:''}</div>
     <div class="product-body"><div class="title-row"><h3${open}>${e(groupOf(p)||p.productName)}</h3></div><div class="desc">${e(cardDescOf(p))}</div>
+    <div class="biz-code"><span>상품번호 <b>${e(p.productCode)}</b></span><button type="button" onclick="copyBizCode('${e(p.productCode)}',this)" aria-label="상품번호 ${e(p.productCode)} 복사">복사</button></div>
     <div class="price-row"><div class="price">${price>0?money(price)+(sib.length>1?'~':''):'<span style="font-size:20px;color:#7a847c">가격 문의</span>'}${old>price&&price>0?`<span class="price-old">${money(old)}</span>`:''}</div></div>
     ${bizSpecHtml(p)}${optionPricesHtml(p)}
     ${st==='판매중'?`<button class="btn biz-btn" onclick="openProduct('${e(p.productCode)}')">바로 주문</button>`:`<button class="btn closed" disabled>${st==='종료'?'판매종료':'입고 준비중'}</button>`}</div></article>`;
