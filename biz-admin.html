@@ -221,7 +221,7 @@ async function copyCard(k,c,u,m){
  const x=seller(c)||{},n=(s(x['이름'])+' '+s(x['직함'])).trim();
  // 전에 복사한 다른 사람 주소가 남아 잘못 보내지지 않도록 안내 글로 바꿔 둠
  try{await navigator.clipboard.writeText('['+n+' 링크는 아직 준비 중입니다. 잠시 뒤 관리자 페이지에서 다시 복사하세요]')}catch(_){}
- alert(n+' 링크를 복사하지 않았습니다.\n\n이름 카드를 만드는 중입니다. 등록하고 20~30분쯤 뒤에 다시 눌러 주세요.');
+ if(confirm(n+' 링크를 복사하지 않았습니다. 이름 카드가 아직 없습니다.\n\n자동으로는 몇 시간 걸릴 수 있습니다. 지금 바로 만들까요?\n[확인]을 누르면 깃허브가 열립니다. Run workflow를 두 번 누르고 2~3분 뒤 다시 복사하세요.')){const u='https://github.com/min323300/haenam-groupbuy/actions/workflows/biz-people.yml';if(!window.open(u,'_blank'))location.href=u}
 }
 function people(){
  const L=D.sellers.filter(x=>s(x['영업자코드'])!=='HQ-0000');
