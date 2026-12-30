@@ -1,8 +1,219 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>해남공구마켓 업소용 용기 관리</title></head>
-<body style="font-family:sans-serif;max-width:560px;margin:60px auto;padding:0 20px;line-height:1.7;word-break:keep-all">
-<h1 style="font-size:22px;color:#1d3f74">🏪 업소용 용기 관리</h1>
-<p>2026년 12월 30일부터 업소용 상품, 샘플 신청, 주문은 <b>'업소용 용기 관리' 구글시트</b>에서 관리합니다. 공구상품 관리자에서 등록한 용기는 업소용 화면에 나오지 않습니다.</p>
-<p><a href="https://docs.google.com/spreadsheets/d/1myHkhnJXi88WGRoPqj2GQ6FNX8C_rMjajURHHj9WJBc/edit" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#1d3f74;color:#fff;text-decoration:none;font-weight:700">구글시트 열기</a></p>
-<p><a href="admin.html">🌾 공구상품 관리자로</a> · <a href="/biz/">업소용 화면 보기</a></p>
-</body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>업소용 용기 관리자</title>
+<link rel="icon" href="/biz/card/bs.png">
+<style>
+*{box-sizing:border-box}
+:root{--navy:#1d3f74;--line:#d9e0e9;--sub:#55606e;--bad:#b3261e;--ok:#17623f}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1f2a37;background:#f3f5f8;line-height:1.5;word-break:keep-all;font-size:16px}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
+header b{flex:1;font-size:17px}header button,header a{background:none;border:1px solid #ffffff66;color:#fff;border-radius:9px;padding:7px 11px;font-size:14px;text-decoration:none;cursor:pointer}
+nav{position:sticky;top:55px;z-index:4;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}
+nav button{flex:1 0 auto;min-width:62px;border:0;background:none;padding:12px 10px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button[aria-current=true]{color:var(--navy);border-color:var(--navy)}
+nav i{font-style:normal;background:#d64518;color:#fff;border-radius:99px;font-size:12px;padding:1px 6px;margin-left:4px}
+main{max-width:920px;margin:0 auto;padding:16px 14px 110px}
+h2{font-size:19px;margin:22px 0 10px}h2:first-child{margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.top b{font-size:17px}
+.tag{flex:none;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:#e8edf5;color:var(--navy)}.tag.hot{background:#ffe9df;color:#a33a08}.tag.ok{background:#e0f2e8;color:var(--ok)}.tag.off{background:#eceff2;color:var(--sub)}
+.meta{color:var(--sub);font-size:14.5px;margin:4px 0}.pre{white-space:pre-line;background:#f5f7fa;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.b{border:1px solid #b9c5d6;background:#fff;border-radius:10px;padding:9px 13px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;color:inherit;min-height:42px;display:inline-flex;align-items:center}
+.b.p{background:var(--navy);border-color:var(--navy);color:#fff}.b.d{color:var(--bad);border-color:#e3b6b2}.b:disabled{opacity:.5}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;border:1px solid #b9c5d6;border-radius:10px;padding:10px 11px;background:#fff;min-height:44px;font-size:16px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1;min-width:0}.row .b{flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;text-align:left;cursor:pointer}.stat span{color:var(--sub);font-size:14px;display:block}.stat strong{font-size:23px}.stat.hot strong{color:#b2420c}
+.warn{background:#fff7e6;border:1px solid #f0d9a8;color:#6d3f00;border-radius:12px;padding:11px 14px;margin-bottom:10px;font-size:15px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.chips button{border:1px solid #b9c5d6;background:#fff;border-radius:99px;padding:8px 13px;font-size:14.5px;font-weight:700;cursor:pointer}.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.prod{display:grid;grid-template-columns:74px 1fr;gap:4px 12px;align-items:start}.prod img,.noimg{width:74px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.pin{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.pin label{margin:0;font-size:13px;color:var(--sub)}.pin input,.pin select{margin-top:3px;padding:8px}.pin input{text-align:right}
+.gain{grid-column:1/-1;font-size:14px;color:var(--sub);margin-top:4px}.gain b{color:var(--ok)}.gain.minus b{color:var(--bad)}
+@media(max-width:560px){.pin{grid-template-columns:1fr 1fr}}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;align-items:center;z-index:6}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:12px 18px;max-width:88vw;z-index:9;font-size:15px;white-space:pre-line}
+#login{max-width:380px;margin:12vh auto 0;padding:0 18px}#login h1{font-size:22px;color:var(--navy)}
+.empty{text-align:center;color:var(--sub);padding:34px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;border-top:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right}
+:focus-visible{outline:3px solid #f59f3a;outline-offset:1px}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+ <h1>업소용 용기 관리자</h1>
+ <p id="loginNote">시트 메뉴 <b>용기 관리 → ⑧ 관리자 비밀번호 정하기</b>에서 정하신 비밀번호를 넣어 주세요.</p>
+ <form id="loginForm"><input type="text" name="username" autocomplete="username" value="업소용 관리자" hidden><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
+ <div class="acts"><button class="b p" id="loginBtn" style="width:100%;justify-content:center">로그인</button></div></form>
+ <p id="loginMsg" role="alert" style="color:var(--bad)"></p>
+ <p class="meta"><a href="/biz/">업소용 화면 보기</a> · <a href="admin.html">공구상품 관리자</a></p>
+</section>
+<div id="app" hidden>
+ <header><b>업소용 용기 관리</b><button onclick="load()" id="reload">새로고침</button><button onclick="logout()">로그아웃</button></header>
+ <nav id="nav" aria-label="관리 메뉴"></nav>
+ <main id="main"></main>
+</div>
+<div id="bar" hidden><span id="barText"></span><button class="b" onclick="dirty={};render()">되돌리기</button><button class="b p" onclick="saveProducts(this)">저장</button></div>
+<div id="toast" role="status" hidden></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyRgH-OFZW0FDn7lmcXTIXF0-QZzFcFDTRwIJj_HpvVoyVuqHF7CPJG2k4yOsWWSorJsA/exec', TK='haenamBizAdmin';
+const $=id=>document.getElementById(id), s=v=>v==null?'':String(v), e=v=>s(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(s(v).replace(/[^\d.-]/g,''))||0, won=v=>Math.round(num(v)).toLocaleString('ko-KR')+'원', day=v=>s(v).slice(0,10), hm=v=>s(v).slice(5).replace('-','/');
+const tel=v=>{let n=s(v).replace(/\D/g,'');if(/^1\d{8,9}$/.test(n))n='0'+n;return n}, telText=v=>tel(v).replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+const month=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,7);
+const COURIERS=['CJ대한통운','한진택배','로젠택배','롯데택배','우체국택배','경동택배','대신택배'];
+let token='',D=null,tab='today',dirty={},filt={sample:'할 일',order:'할 일',prod:'전체'},q='',feeMonth=month(),edit='';
+try{token=localStorage.getItem(TK)||''}catch(_){}
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3600)}
+async function call(action,o){
+ let r;try{r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...o})})).json()}catch(_){throw new Error('연결하지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.')}
+ if(r.login){forget();throw new Error('다시 로그인해 주세요.')}
+ if(!r.success)throw new Error(r.message==='알 수 없는 요청입니다.'?'시트의 코드가 아직 옛 버전입니다. 새 코드를 붙여넣고 배포해 주세요.':r.message||'처리하지 못했습니다.');
+ return r;
+}
+function forget(){token='';D=null;dirty={};try{localStorage.removeItem(TK)}catch(_){}$('app').hidden=true;$('bar').hidden=true;$('main').innerHTML='';$('login').hidden=false}
+async function logout(){try{await call('adminLogout')}catch(_){}forget()}
+$('loginForm').onsubmit=async ev=>{ev.preventDefault();const b=$('loginBtn');b.disabled=true;b.textContent='확인 중…';$('loginMsg').textContent='';
+ try{const r=await call('adminLogin',{password:$('pw').value});token=r.token;try{localStorage.setItem(TK,token)}catch(_){}$('pw').value='';await load()}catch(x){$('loginMsg').textContent=x.message}finally{b.disabled=false;b.textContent='로그인'}};
+async function load(){
+ $('login').hidden=true;$('app').hidden=false;$('reload').disabled=true;if(!D)$('main').innerHTML='<p class="empty">불러오는 중…</p>';
+ try{D=await call('adminData');render()}catch(x){if(token&&!D)$('main').innerHTML='<p class="empty">'+e(x.message)+'</p>';toast(x.message)}finally{$('reload').disabled=false}
+}
+async function save(table,items,msg,btn){
+ if(btn)btn.disabled=true;
+ try{const r=await call('adminSave',{table,items});toast((msg||'저장했습니다.')+(r.warnings&&r.warnings.length?'\n확인: '+r.warnings.join('\n'):''));await load();return true}catch(x){toast(x.message);if(btn)btn.disabled=false;return false}
+}
+const one=(table,id,changes,msg,btn,ask)=>{if(ask&&!confirm(ask))return;return save(table,[{id,changes}],msg,btn)};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m||'복사했습니다.')}catch(_){prompt('복사해 주세요.',t)}};
+
+/* ---------- 할 일 ---------- */
+const todoSample=x=>['신청','통화완료'].includes(s(x['상태'])), todoOrder=x=>s(x['입금상태'])==='입금대기'||(s(x['입금상태'])==='입금확인'&&['발주전','제조사발주',''].includes(s(x['배송상태'])));
+const seller=c=>D.sellers.find(x=>s(x['영업자코드'])===s(c)), prod=c=>D.products.find(x=>s(x['상품코드'])===s(c)), cust=c=>D.customers.find(x=>s(x['거래처번호'])===s(c));
+function go(t,f){tab=t;if(f)filt[t]=f;q='';edit='';render();window.scrollTo(0,0)}
+function render(){
+ if(!D)return;
+ const n={sample:D.samples.filter(todoSample).length,order:D.orders.filter(todoOrder).length};
+ $('nav').innerHTML=[['today','오늘'],['sample','샘플'],['order','주문'],['prod','상품'],['people','사람'],['fee','수수료']].map(([k,t])=>`<button onclick="go('${k}')" aria-current="${tab===k}">${t}${n[k]?`<i>${n[k]}</i>`:''}</button>`).join('');
+ $('main').innerHTML={today,sample,order,prod:prodTab,people,fee}[tab]();bar();
+}
+function today(){
+ const m=month(),paid=D.orders.filter(o=>s(o['입금상태'])==='입금확인'),mine=paid.filter(o=>s(o['입금확인일']).slice(0,7)===m),S=(a,k)=>a.reduce((x,o)=>x+num(o[k]),0);
+ const st=(t,v,f,hot)=>`<button class="stat ${hot&&v?'hot':''}" onclick="${f}"><span>${t}</span><strong>${v}</strong></button>`;
+ const lic=D.customers.filter(c=>s(c['사업자확인'])==='확인대기'), nop=D.products.filter(p=>s(p['판매상태'])==='판매중'&&!(num(p['판매가'])>0&&s(p['택배비'])!=='')).length, w=[];
+ if(!D.config.bank)w.push('입금 계좌가 없어 <b>주문을 받지 않는 상태</b>입니다. 시트 설정 탭의 은행명·계좌번호·예금주를 넣어 주세요.');
+ if(nop)w.push(`판매중인데 판매가나 택배비가 없는 상품이 <b>${nop}개</b> 있습니다. 손님에게는 '가격 문의'로 보입니다.`);
+ if(!D.config.telegram)w.push('텔레그램 알림이 연결되지 않았습니다.');
+ return w.map(x=>`<div class="warn">${x}</div>`).join('')+'<h2>지금 할 일</h2><div class="stats">'
+  +st('전화할 샘플 신청',D.samples.filter(x=>s(x['상태'])==='신청').length,"go('sample')",1)+st('보낼 샘플',D.samples.filter(x=>s(x['상태'])==='통화완료').length,"go('sample')",1)
+  +st('입금 확인할 주문',D.orders.filter(o=>s(o['입금상태'])==='입금대기').length,"go('order')",1)+st('발주·발송할 주문',paid.filter(o=>['','발주전','제조사발주'].includes(s(o['배송상태']))).length,"go('order')",1)+'</div>'
+  +(lic.length?'<h2>사업자등록증 확인</h2>'+lic.map(c=>`<div class="card"><div class="top"><b>${e(c['상호'])}</b><span class="tag hot">확인대기</span></div><p class="meta">${e(c['사업자등록번호']||'사업자번호 미입력')} · ${telText(c['연락처'])}</p>${licBtns(c)}</div>`).join(''):'')
+  +`<h2>이번 달</h2><div class="stats">${st('입금된 매출',(S(mine,'상품금액')-S(mine,'반품금액')).toLocaleString('ko-KR')+'원',"go('order','전체')")}${st('입금된 주문',mine.length+'건',"go('order','전체')")}${st('샘플 신청',D.samples.filter(x=>s(x['신청일시']).slice(0,7)===m).length+'건',"go('sample','전체')")}${st('거래처',D.customers.filter(c=>s(c['첫거래일'])).length+'곳',"go('order','전체')")}</div>`;
+}
+function licBtns(c){return `<div class="acts">${/^https:\/\/drive\.google\.com\//.test(s(c['사업자등록증']))?`<a class="b" target="_blank" rel="noopener" href="${e(c['사업자등록증'])}">등록증 보기</a>`:''}<button class="b p" onclick="one('거래처','${e(c['거래처번호'])}',{'사업자확인':'확인완료'},'확인 완료로 바꿨습니다.',this)">확인 완료</button><button class="b" onclick="one('거래처','${e(c['거래처번호'])}',{'사업자확인':'재요청'},'다시 요청으로 바꿨습니다.',this)">다시 받기</button></div>`}
+const chips=(k,a)=>`<div class="chips">${a.map(x=>`<button aria-pressed="${filt[k]===x}" onclick="filt['${k}']='${x}';render()">${x}</button>`).join('')}</div>`;
+const shipForm=(x,id,table,st)=>`<div class="row"><select id="c-${id}" aria-label="택배사">${[...new Set([s(x['택배사'])||COURIERS[0],...COURIERS])].map(c=>`<option>${e(c)}</option>`).join('')}</select><input id="t-${id}" inputmode="numeric" placeholder="송장번호" aria-label="송장번호" value="${e(x['송장번호'])}"><button class="b p" onclick="ship('${table}','${id}','${st}',this)">발송 저장</button></div>`;
+function ship(table,id,st,btn){const no=$('t-'+id).value.trim();if(!no){toast('송장번호를 적어 주세요.');return}one(table,id,table==='주문'?{'배송상태':st,'택배사':$('c-'+id).value,'송장번호':no}:{'상태':st,'택배사':$('c-'+id).value,'송장번호':no},'발송으로 저장했습니다.',btn)}
+const contact=x=>`<a class="b" href="tel:${tel(x['연락처'])}">📞 ${telText(x['연락처'])}</a><a class="b" href="sms:${tel(x['연락처'])}">문자</a>`;
+const memo=(table,id,x)=>`<div class="row"><input id="m-${id}" placeholder="메모" aria-label="메모" value="${e(x['관리자메모'])}"><button class="b" onclick="one('${table}','${id}',{'관리자메모':$('m-${id}').value},'메모를 저장했습니다.',this)">메모 저장</button></div>`;
+
+/* ---------- 샘플 ---------- */
+const kindText=x=>s(x['희망용기']).split(',').map(k=>k.trim()).filter(Boolean).map(k=>{const p=prod(k);return p?k+' '+s(p['상품명']):k}).join('\n')||'고르지 않음';
+function sample(){
+ const L=D.samples.filter(x=>filt.sample==='전체'||(filt.sample==='할 일'?todoSample(x):s(x['상태'])===filt.sample)).reverse();
+ return chips('sample',['할 일','샘플발송','첫주문','보류','취소','전체'])+(L.map(x=>{const id=e(x['신청번호']),st=s(x['상태']);
+  return `<article class="card"><div class="top"><b>${e(x['상호'])}</b><span class="tag ${st==='신청'?'hot':st==='첫주문'?'ok':['취소','보류'].includes(st)?'off':''}">${e(st)}</span></div>
+  <p class="meta">${id} · ${hm(x['신청일시'])} · ${e(x['업종'])} · ${e(x['담당자명'])}</p><p class="meta">통화 ${e(x['통화시간']||'상관없음')} · 영업자 ${e(x['영업자명']||'링크 없음')}</p>
+  <div class="pre">${e(kindText(x))}${x['월사용량']?'\n한 달 사용량: '+e(x['월사용량']):''}${x['요청사항']?'\n요청: '+e(x['요청사항']):''}</div><p class="meta">${e(x['주소'])}</p>
+  <div class="acts">${contact(x)}<button class="b" onclick="sampleText('${id}')">제조사에 보낼 내용 복사</button></div>
+  ${todoSample(x)?shipForm(x,id,'샘플신청','샘플발송'):x['송장번호']?`<p class="meta">발송 ${day(x['발송일'])} · ${e(x['택배사'])} ${e(x['송장번호'])}</p>`:''}
+  <div class="acts">${st==='신청'?`<button class="b p" onclick="one('샘플신청','${id}',{'상태':'통화완료'},'통화 완료로 바꿨습니다.',this)">통화 완료</button>`:''}${todoSample(x)?`<button class="b" onclick="one('샘플신청','${id}',{'상태':'보류'},'보류로 바꿨습니다.',this)">보류</button><button class="b d" onclick="one('샘플신청','${id}',{'상태':'취소'},'취소했습니다.',this,'이 샘플 신청을 취소할까요?')">취소</button>`:st==='첫주문'?'':`<button class="b" onclick="one('샘플신청','${id}',{'상태':'신청'},'다시 신청 상태로 바꿨습니다.',this)">신청 상태로 되돌리기</button>`}</div>${memo('샘플신청',id,x)}</article>`}).join('')||'<p class="empty">해당하는 샘플 신청이 없습니다.</p>');
+}
+const maker=(code,name)=>{const p=prod(code);return p&&s(p['제조사품번'])||code+' '+name};
+function sampleText(id){const x=D.samples.find(v=>s(v['신청번호'])===id);copy('[샘플 발송 요청] 비에스컴퍼니\n'+s(x['희망용기']).split(',').map(k=>k.trim()).filter(Boolean).map(k=>'- '+maker(k,'')).join('\n')+`\n\n받는 곳: ${s(x['상호'])} ${s(x['담당자명'])}\n연락처: ${telText(x['연락처'])}\n주소: ${s(x['주소'])}\n택배비: 착불`,'복사했습니다. 카톡에 붙여넣어 보내세요.')}
+
+/* ---------- 주문 ---------- */
+function lines(o){const a=s(o['주문내역']).split('\n').map(l=>l.match(/^(BZ-\d+) (.*) (\d+)박스 x /)).filter(Boolean).map(m=>[m[1],m[2],m[3]]);return a.length?a:[[s(o['상품코드']),s(o['상품명']),s(o['박스수량'])]]}
+function orderText(no){const o=D.orders.find(v=>s(v['주문번호'])===no);copy(`[발주] 비에스컴퍼니 ${no}\n`+lines(o).map(l=>`- ${maker(l[0],l[1])} ${l[2]}박스`).join('\n')+`\n\n받는 곳: ${s(o['상호'])} ${s(o['주문자'])}\n연락처: ${telText(o['연락처'])}\n주소: ${s(o['주소'])}${o['요청사항']?'\n요청: '+s(o['요청사항']):''}`,'복사했습니다. 카톡에 붙여넣어 보내세요.')}
+function order(){
+ const L=D.orders.filter(o=>{const p=s(o['입금상태']);return filt.order==='전체'||(filt.order==='할 일'?todoOrder(o):filt.order==='배송중'?p==='입금확인'&&s(o['배송상태'])==='발송':filt.order==='완료'?s(o['배송상태'])==='배송완료':['취소','환불'].includes(p)||s(o['배송상태'])==='반품')}).reverse();
+ return chips('order',['할 일','배송중','완료','취소·반품','전체'])+(L.map(o=>{const id=e(o['주문번호']),p=s(o['입금상태']),v=s(o['배송상태']),c=cust(o['거래처번호']),paid=p==='입금확인',S=seller(o['수수료대상코드']||o['유입링크코드']);
+  return `<article class="card"><div class="top"><b>${e(o['상호'])}</b><span class="tag ${p==='입금대기'?'hot':paid?(v==='배송완료'?'ok':''):'off'}">${e(paid?(v||'발주전'):p)}</span></div>
+  <p class="meta">${id} · ${hm(o['접수일시'])} · ${e(o['주문자'])} · 영업자 ${e(S?S['이름']:'본사')}</p>
+  <div class="pre">${e(s(o['주문내역'])||s(o['상품명'])+' '+s(o['박스수량'])+'박스')}\n배송비 ${won(o['배송비'])}\n<b>합계 ${won(o['합계'])}</b> · 입금자 ${e(o['입금자명']||'-')}${num(o['반품금액'])?'\n반품 '+won(o['반품금액']):''}</div>
+  <p class="meta">${e(o['주소'])}</p>${o['세금계산서']?`<p class="meta">${e(o['세금계산서'])}</p>`:''}${o['요청사항']?`<p class="meta">요청: ${e(o['요청사항'])}</p>`:''}
+  ${c&&s(c['사업자확인'])==='확인대기'?`<div class="warn" style="margin-top:8px">사업자등록증을 아직 확인하지 않았습니다.${licBtns(c)}</div>`:''}
+  <div class="acts">${contact(o)}${paid?`<button class="b" onclick="orderText('${id}')">발주 내용 복사</button>`:''}</div>
+  ${p==='입금대기'?`<div class="acts"><button class="b p" onclick="one('주문','${id}',{'입금상태':'입금확인'},'입금을 확인했습니다. 담당자와 수수료도 계산했습니다.',this,'${won(o['합계'])} 입금을 통장에서 확인하셨나요?')">입금 확인</button><button class="b d" onclick="one('주문','${id}',{'입금상태':'취소'},'주문을 취소했습니다.',this,'이 주문을 취소할까요?')">주문 취소</button></div>`:''}
+  ${paid&&['','발주전'].includes(v)?`<div class="acts"><button class="b p" onclick="one('주문','${id}',{'배송상태':'제조사발주'},'발주 완료로 바꿨습니다.',this)">제조사에 발주했음</button></div>`:''}
+  ${paid&&['','발주전','제조사발주'].includes(v)?shipForm(o,id,'주문','발송'):o['송장번호']?`<p class="meta">${e(o['택배사'])} ${e(o['송장번호'])}</p>`:''}
+  ${paid&&v==='발송'?`<div class="acts"><button class="b p" onclick="one('주문','${id}',{'배송상태':'배송완료'},'배송 완료로 바꿨습니다.',this)">배송 완료</button></div>`:''}
+  ${paid?`<details style="margin-top:10px"><summary class="meta">반품·환불</summary><div class="row"><input id="r-${id}" inputmode="numeric" placeholder="반품금액" aria-label="반품금액" value="${e(o['반품금액']||'')}"><button class="b" onclick="one('주문','${id}',{'반품금액':$('r-${id}').value||0},'반품금액을 저장했습니다.',this)">반품금액 저장</button></div><div class="acts"><button class="b d" onclick="one('주문','${id}',{'입금상태':'환불'},'전액 환불로 바꿨습니다.',this,'전액 환불로 바꿀까요? 이 주문의 수수료도 취소됩니다. 실제 송금은 따로 하셔야 합니다.')">전액 환불 처리</button></div></details>`:''}${memo('주문',id,o)}</article>`}).join('')||'<p class="empty">해당하는 주문이 없습니다.</p>');
+}
+
+/* ---------- 상품 ---------- */
+const pv=(p,k)=>{const d=dirty[s(p['상품코드'])];return d&&k in d?d[k]:s(p[k])};
+function gain(p){const b=num(pv(p,'공급가')),v=num(pv(p,'판매가'));if(!b||!v)return ['',''];const g=v-b;return [g<0?'minus':'',`박스당 <b>${g.toLocaleString('ko-KR')}원</b> 남음 (${Math.round(g/v*1000)/10}%) · 부가세와 영업 수수료를 빼기 전`]}
+function thumb(u){const m=s(u).match(/[?&]id=([\w-]{20,})/);return m?`<img loading="lazy" alt="" src="https://lh3.googleusercontent.com/d/${m[1]}=w200">`:'<span class="noimg"></span>'}
+function prodRows(){
+ const k=q.replace(/\s/g,'').toLowerCase();
+ const L=D.products.filter(p=>{const st=s(p['판매상태']),pr=num(p['판매가'])>0;return (filt.prod==='전체'||(filt.prod==='가격 있음'?pr:filt.prod==='가격 없음'?!pr:st===filt.prod))&&(!k||(s(p['상품코드'])+s(p['상품명'])+s(p['제조사품번'])+s(p['분류'])).replace(/\s/g,'').toLowerCase().includes(k))});
+ return `<p class="meta">${L.length}개</p>`+(L.map(p=>{const c=e(p['상품코드']),g=gain(p);return `<article class="card prod">${thumb(p['이미지'])}<div><b>${e(p['상품명'])}</b><p class="meta">${c} · ${e(p['제조사품번'])} · ${num(p['입수'])?num(p['입수']).toLocaleString('ko-KR')+'개입':''}</p></div>
+  <div class="pin">${['공급가','택배비','판매가'].map(f=>`<label>${f}<input inputmode="numeric" value="${e(pv(p,f))}" oninput="setP('${c}','${f}',this.value)"></label>`).join('')}<label>상태<select onchange="setP('${c}','판매상태',this.value)">${['판매중','품절','준비중','숨김'].map(x=>`<option ${pv(p,'판매상태')===x?'selected':''}>${x}</option>`).join('')}</select></label></div><p class="gain ${g[0]}" id="g-${c}">${g[1]}</p></article>`}).join('')||'<p class="empty">해당하는 상품이 없습니다.</p>');
+}
+function prodTab(){return `<div class="warn">공급가는 손님과 라이더 화면에 나오지 않습니다. 금액은 모두 <b>1박스</b> 기준입니다.</div><input type="search" placeholder="이름, 상품번호, 제조사 품번으로 찾기" aria-label="상품 찾기" value="${e(q)}" oninput="q=this.value;$('plist').innerHTML=prodRows()" style="margin-bottom:10px">`+chips('prod',['전체','가격 없음','가격 있음','판매중','품절','숨김'])+`<div id="plist">${prodRows()}</div>`}
+function setP(c,k,v){const p=prod(c),d=dirty[c]=dirty[c]||{};if(s(p[k])===v.trim())delete d[k];else d[k]=v.trim();if(!Object.keys(d).length)delete dirty[c];const g=gain(p),el=$('g-'+c);el.className='gain '+g[0];el.innerHTML=g[1];bar()}
+function bar(){const n=Object.keys(dirty).length;$('bar').hidden=!n||tab!=='prod';$('barText').textContent='바꾼 상품 '+n+'개'}
+async function saveProducts(btn){
+ const loss=Object.keys(dirty).filter(c=>{const p=prod(c),b=num(pv(p,'공급가')),v=num(pv(p,'판매가'));return b&&v&&v<=b});
+ if(loss.length&&!confirm(`판매가가 공급가보다 낮거나 같은 상품이 ${loss.length}개 있습니다. 그대로 저장할까요?`))return;
+ const items=Object.entries(dirty).map(([id,changes])=>({id,changes})),keep=dirty;dirty={};btn.disabled=true;
+ if(!await save('상품',items,`상품 ${items.length}개를 저장했습니다. 사이트에 바로 반영됩니다.`)){dirty=keep;render()}btn.disabled=false;
+}
+window.onbeforeunload=ev=>{if(Object.keys(dirty).length)ev.preventDefault()};
+
+/* ---------- 사람 ---------- */
+function form(x){
+ const v=k=>e(x?x[k]:''),opt=(a,c)=>a.map(o=>`<option ${s(c)===o?'selected':''}>${e(o)}</option>`).join(''),leads=D.sellers.filter(l=>s(l['구분'])==='팀장'&&(!x||l['영업자코드']!==x['영업자코드'])),code=x?e(x['영업자코드']):'';
+ return `<form class="card" onsubmit="event.preventDefault();savePerson('${code}',this)"><b>${x?'정보 고치기':'새로 등록'}</b><div class="grid2"><div><label>이름<input name="이름" required maxlength="30" value="${v('이름')}"></label></div><div><label>연락처<input name="연락처" inputmode="tel" value="${x?telText(x['연락처']):''}" placeholder="010-0000-0000"></label></div>
+ <div><label>구분<select name="구분" onchange="this.form.elements['소속팀장코드'].closest('div').hidden=this.value!=='라이더'">${opt(['라이더','팀장','직원'],x?x['구분']:'라이더')}</select></label></div><div><label>직함<select name="직함"><option value="">없음</option>${opt(D.titles,x?x['직함']:'')}</select></label></div>
+ <div ${x&&s(x['구분'])!=='라이더'?'hidden':''}><label>소속 팀장<select name="소속팀장코드"><option value="">없음</option>${leads.map(l=>`<option value="${e(l['영업자코드'])}" ${x&&s(x['소속팀장코드'])===s(l['영업자코드'])?'selected':''}>${e(l['이름'])}</option>`).join('')}</select></label></div><div><label>활동 지역<input name="활동지역" maxlength="40" value="${v('활동지역')}" placeholder="예: 의정부 신곡동"></label></div></div>
+ <p class="meta">직원은 실적만 기록하고 수수료는 계산하지 않습니다. 연락처는 QR 명함에 나옵니다.</p><div class="acts"><button class="b p">${x?'저장':'등록하고 QR 명함 만들기'}</button><button type="button" class="b" onclick="edit='';render()">닫기</button><button type="button" class="b" onclick="addTitle()">직함 추가</button></div></form>`;
+}
+async function addTitle(){const t=prompt('새 직함을 적어 주세요.');if(!t)return;try{const r=await call('adminAddTitle',{title:t});D.titles=r.titles;document.querySelectorAll('select[name=직함]').forEach(el=>{const o=document.createElement('option');o.textContent=t.trim();el.append(o);el.value=t.trim()});toast('직함을 추가했습니다.')}catch(x){toast(x.message)}}
+async function savePerson(code,f){
+ const o={};['이름','연락처','구분','직함','소속팀장코드','활동지역'].forEach(k=>o[k]=f.elements[k].value.trim());if(o['구분']!=='라이더')o['소속팀장코드']='';
+ const b=f.querySelector('.p');b.disabled=true;
+ if(code){if(await save('영업자',[{id:code,changes:o}],'저장했습니다.')){edit='';render()}else b.disabled=false;return}
+ try{const r=await call('adminAddSeller',{seller:o});edit='';toast(o['이름']+' 님을 등록했습니다. ('+r.code+')');await load()}catch(x){toast(x.message);b.disabled=false}
+}
+function people(){
+ const L=D.sellers.filter(x=>s(x['영업자코드'])!=='HQ-0000');
+ return (edit==='new'?form():`<button class="b p" style="margin-bottom:14px" onclick="edit='new';render()">+ 사람 등록</button>`)+(L.map(x=>{const c=s(x['영업자코드']),C=e(c),mine=D.customers.filter(v=>s(v['담당영업자코드'])===c),fixed=mine.filter(v=>s(v['담당상태'])==='확정'),sales=fixed.reduce((a,v)=>a+num(v['누적매출']),0),due=D.fees.filter(f=>s(f['영업자코드'])===c&&['예정','확정'].includes(s(f['지급상태']))).reduce((a,f)=>a+num(f['수수료금액']),0),lead=seller(x['소속팀장코드']),card=/^https:\/\/haenamgonggu\.kr\/biz\/card\/\?c=[a-z0-9]{12}$/.test(s(x['명함페이지']))?s(x['명함페이지']):'',link='https://haenamgonggu.kr/biz/?ref='+c,on=s(x['상태'])==='활동';
+  if(edit===c)return form(x);
+  return `<article class="card"><div class="top"><b>${e(x['이름'])} ${e(x['직함'])}</b><span class="tag ${on?'ok':'off'}">${e(x['상태'])}</span></div><p class="meta">${C} · ${e(x['구분'])}${lead?' · '+e(lead['이름'])+' 팀장 소속':''} · ${telText(x['연락처'])||'연락처 없음'}${x['활동지역']?' · '+e(x['활동지역']):''}</p>
+  <table><tr><td>샘플 신청</td><td>${D.samples.filter(v=>s(v['영업자코드'])===c&&s(v['상태'])!=='취소').length}건</td></tr><tr><td>담당 거래처</td><td>확정 ${fixed.length}곳 · 예비 ${mine.length-fixed.length}곳</td></tr><tr><td>담당 거래처 누적 매출</td><td>${won(sales)}</td></tr><tr><td>아직 안 준 수수료</td><td>${won(due)}</td></tr></table>
+  <div class="acts">${card?`<a class="b p" target="_blank" rel="noopener" href="${card}">QR 명함 열기</a><button class="b" onclick="copy('${card}','명함 주소를 복사했습니다.')">명함 주소 복사</button>`:`<span class="meta">QR 명함 주소가 없습니다. 시트 메뉴 ③을 눌러 주세요.</span>`}<button class="b" onclick="copy('${e(link)}','개인 링크를 복사했습니다.')">개인 링크 복사</button><button class="b" onclick="edit='${C}';render()">고치기</button>
+  <button class="b ${on?'d':''}" onclick="one('영업자','${C}',{'상태':'${on?'중지':'활동'}'},'${on?'중지':'활동으로 변경'}했습니다.',this,${on?`'중지하면 개인 링크와 QR 명함이 작동하지 않습니다. 중지할까요?'`:'0'})">${on?'중지':'다시 활동'}</button></div></article>`}).join('')||'<p class="empty">아직 등록한 사람이 없습니다.</p>');
+}
+
+/* ---------- 수수료 ---------- */
+function fee(){
+ const months=[...new Set([month(),...D.fees.map(f=>s(f['정산월']).slice(0,7))])].filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse(),L=D.fees.filter(f=>s(f['정산월']).slice(0,7)===feeMonth&&s(f['지급상태'])!=='취소'),by={};
+ L.forEach(f=>(by[s(f['영업자코드'])]=by[s(f['영업자코드'])]||[]).push(f));const C=D.config;
+ return `<div class="card"><p class="meta" style="margin:0">지금 기준: 첫 거래 ${won(C.firstFee)}, 반복 주문 ${Math.round(C.rate*1000)/10}%, ${C.months}개월 동안, 받는 사람은 ${e(C.payTo)}. 바꾸려면 시트 설정 탭에서 고치세요.</p></div><label>정산월<select onchange="feeMonth=this.value;render()">${months.map(m=>`<option value="${m}" ${m===feeMonth?'selected':''}>${m.replace('-','년 ')}월</option>`).join('')}</select></label><div style="height:12px"></div>`
+ +(Object.entries(by).map(([c,a])=>{const S=seller(c),due=a.filter(f=>s(f['지급상태'])!=='지급완료'),sum=x=>x.reduce((t,f)=>t+num(f['수수료금액']),0);return `<article class="card"><div class="top"><b>${e(S?S['이름']:a[0]['영업자명'])}</b><span class="tag ${due.length?'hot':'ok'}">${due.length?'줄 금액 '+won(sum(due)):'지급 완료'}</span></div><p class="meta">이 달 합계 ${won(sum(a))}</p>
+ <table>${a.map(f=>`<tr><td>${e(f['상호'])}<br><span class="meta">${e(f['종류'])} · ${e(f['주문번호'])}${f['메모']?' · '+e(f['메모']):''}</span></td><td>${won(f['수수료금액'])}<br><span class="meta">${e(f['지급상태'])}</span></td></tr>`).join('')}</table>
+ ${due.length?`<div class="acts"><button class="b p" onclick="payAll('${e(c)}',this)">지급 완료로 표시</button></div>`:''}</article>`}).join('')||'<p class="empty">이 달에는 수수료가 없습니다.</p>');
+}
+function payAll(c,btn){const a=D.fees.filter(f=>s(f['영업자코드'])===c&&s(f['정산월']).slice(0,7)===feeMonth&&!['취소','지급완료'].includes(s(f['지급상태']))),t=a.reduce((x,f)=>x+num(f['수수료금액']),0);if(!confirm(`${won(t)}을 실제로 보내셨나요? 지급 완료로 표시합니다.`))return;save('수수료',a.map(f=>({id:s(f['수수료번호']),changes:{'지급상태':'지급완료'}})),'지급 완료로 표시했습니다.',btn)}
+if(token)load();else $('login').hidden=false;
+</script>
+</body>
+</html>
