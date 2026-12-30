@@ -6,12 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <title>업소용 용기 관리자</title>
 <link rel="icon" href="/biz/card/bs.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
 .qr{display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px;border:1px solid #d9e0e9;border-radius:12px;color:inherit;text-decoration:none;font-size:14.5px}.qr svg{flex:none;width:132px;height:132px}
 *{box-sizing:border-box}
 :root{--navy:#1d3f74;--line:#d9e0e9;--sub:#55606e;--bad:#b3261e;--ok:#17623f}
 body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1f2a37;background:#f3f5f8;line-height:1.5;word-break:keep-all;font-size:16px}
 [hidden]{display:none!important}
+.old{margin:0;padding:9px 16px;background:#fff4d6;color:#6b4a00;font-size:14.5px;font-weight:700;text-align:center}main[inert]{opacity:.62}
 button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
 header b{flex:1;font-size:17px}header button,header a{background:none;border:1px solid #ffffff66;color:#fff;border-radius:9px;padding:7px 11px;font-size:14px;text-decoration:none;cursor:pointer}
@@ -59,7 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;b
 <div id="app" hidden>
  <header><b>업소용 용기 관리</b><button onclick="load()" id="reload">새로고침</button><button onclick="logout()">로그아웃</button></header>
  <nav id="nav" aria-label="관리 메뉴"></nav>
- <main id="main"></main>
+ <p id="old" class="old" role="status" hidden>⏳ 지난번 화면이에요. 최신 내용을 불러오는 중…</p><main id="main"></main>
 </div>
 <div id="bar" hidden><span id="barText"></span><button class="b" onclick="dirty={};render()">되돌리기</button><button class="b p" onclick="saveProducts(this)">저장</button></div>
 <div id="toast" role="status" hidden></div>
@@ -80,17 +82,23 @@ async function call(action,o){
  if(!r.success)throw new Error(r.message==='알 수 없는 요청입니다.'?'시트의 코드가 아직 옛 버전입니다. 새 코드를 붙여넣고 배포해 주세요.':r.message||'처리하지 못했습니다.');
  return r;
 }
-function forget(){token='';D=null;dirty={};try{localStorage.removeItem(TK)}catch(_){}$('app').hidden=true;$('bar').hidden=true;$('main').innerHTML='';$('login').hidden=false}
+/* 지난 화면을 먼저 보여주기: 연락처·주소·등록증·링크는 빼고 24시간만 이 기기에 둠. 로그아웃하거나 로그인이 풀리면 지움 */
+const CK='haenamBizAdminView', HIDE=/연락처|전화|주소|등록증|사업자번호|사업자등록번호|이메일|계좌|입금자|링크|명함|실적|메모|요청/;
+function keep(){try{const o={};for(const k in D)o[k]=Array.isArray(D[k])?D[k].map(x=>x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([n])=>!HIDE.test(n))):x):D[k];localStorage.setItem(CK,JSON.stringify({t:Date.now(),d:o}))}catch(_){}}
+function kept(){try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&Date.now()-c.t<864e5?c.d:null}catch(_){return null}}
+let stale=false;
+function fresh(d){D=d;stale=false;$('main').inert=false;$('old').hidden=true;render();keep()}
+function forget(){try{localStorage.removeItem(CK)}catch(_){}$('main').inert=false;$('old').hidden=true;stale=false;token='';D=null;dirty={};try{localStorage.removeItem(TK)}catch(_){}$('app').hidden=true;$('bar').hidden=true;$('main').innerHTML='';$('login').hidden=false}
 async function logout(){try{await call('adminLogout')}catch(_){}forget()}
 $('loginForm').onsubmit=async ev=>{ev.preventDefault();const b=$('loginBtn');b.disabled=true;b.textContent='확인 중…';$('loginMsg').textContent='';
- try{const r=await call('adminLogin',{password:$('pw').value});token=r.token;try{localStorage.setItem(TK,token)}catch(_){}$('pw').value='';await load()}catch(x){$('loginMsg').textContent=x.message}finally{b.disabled=false;b.textContent='로그인'}};
+ try{const r=await call('adminLogin',{password:$('pw').value});token=r.token;try{localStorage.setItem(TK,token)}catch(_){}$('pw').value='';if(r.data){$('login').hidden=true;$('app').hidden=false;fresh(r.data)}else await load()}catch(x){$('loginMsg').textContent=x.message}finally{b.disabled=false;b.textContent='로그인'}};
 async function load(){
- $('login').hidden=true;$('app').hidden=false;$('reload').disabled=true;if(!D)$('main').innerHTML='<p class="empty">불러오는 중…</p>';
- try{D=await call('adminData');render()}catch(x){if(token&&!D)$('main').innerHTML='<p class="empty">'+e(x.message)+'</p>';toast(x.message)}finally{$('reload').disabled=false}
+ $('login').hidden=true;$('app').hidden=false;$('reload').disabled=true;if(!D){const c=kept();if(c){D=c;try{render();$('main').inert=true;$('old').textContent='⏳ 지난번 화면이에요. 최신 내용을 불러오는 중…';$('old').hidden=false;stale=true}catch(_){D=null}}else $('main').innerHTML='<p class="empty">불러오는 중… (3~5초쯤 걸려요)</p>'}
+ try{fresh(await call('adminData'))}catch(x){if(stale)$('old').textContent='⚠️ 지난번 화면이에요. 최신 내용을 못 불러왔으니 [새로고침]을 눌러 주세요.';if(token&&!D)$('main').innerHTML='<p class="empty">'+e(x.message)+'</p>';toast(x.message)}finally{$('reload').disabled=false}
 }
 async function save(table,items,msg,btn){
  if(btn)btn.disabled=true;
- try{const r=await call('adminSave',{table,items});toast((msg||'저장했습니다.')+(r.warnings&&r.warnings.length?'\n확인: '+r.warnings.join('\n'):''));await load();return true}catch(x){toast(x.message);if(btn)btn.disabled=false;return false}
+ try{const r=await call('adminSave',{table,items});toast((msg||'저장했습니다.')+(r.warnings&&r.warnings.length?'\n확인: '+r.warnings.join('\n'):''));if(r.data)fresh(r.data);else await load();return true}catch(x){toast(x.message);if(btn)btn.disabled=false;return false}
 }
 const one=(table,id,changes,msg,btn,ask)=>{if(ask&&!confirm(ask))return;return save(table,[{id,changes}],msg,btn)};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m||'복사했습니다.')}catch(_){prompt('복사해 주세요.',t)}};
