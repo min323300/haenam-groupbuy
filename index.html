@@ -1527,14 +1527,15 @@ const BUYER_KEY='hn_buyers_v1';
 function loadBuyers(){try{const a=JSON.parse(localStorage.getItem(BUYER_KEY)||'[]');return Array.isArray(a)?a:[]}catch(_){return []}}
 function saveBuyers(a){try{localStorage.setItem(BUYER_KEY,JSON.stringify(a.slice(0,5)))}catch(_){}}
 function maskPhone(ph){const d=String(ph||'').replace(/\D/g,'');return d.length>=8?d.slice(0,3)+'-****-'+d.slice(-4):ph}
-function buyerLabel(b){const a=String(b.base||'').split(' ').slice(0,3).join(' ');return b.name+' · '+maskPhone(b.phone)+(a?' · '+a:'')}
+function buyerLabel(b){const a=String(b.base||'').split(' ').slice(0,3).join(' ');return (BIZ_SITE&&b.co?b.co+' · ':'')+b.name+' · '+maskPhone(b.phone)+(a?' · '+a:'')}
 function rememberBuyer(){
  try{
   const cb=document.getElementById('rememberBuyer'); if(!cb||!cb.checked)return;
   const v=id=>String((document.getElementById(id)||{}).value||'').trim();
   const b={name:v('name'),phone:v('phone'),dep:v('depositorName'),same:document.getElementById('sameAsOrderer').checked,zip:v('zipcode'),base:v('addrBase'),detail:v('addrDetail'),t:Date.now()};
   if(!b.name||!b.phone)return;
-  const key=x=>[x.name,x.phone,x.zip,x.base,x.detail].join('|');
+  if(BIZ_SITE)b.co=v('bizCompany');
+  const key=x=>[x.name,x.phone,x.zip,x.base,x.detail].concat(BIZ_SITE?[x.co||'']:[]).join('|');
   saveBuyers([b].concat(loadBuyers().filter(x=>key(x)!==key(b))));
  }catch(_){}
 }
@@ -1549,7 +1550,7 @@ function renderSavedBuyers(){
 function fillSavedBuyer(){
  const list=loadBuyers(); const i=Number((document.getElementById('sbSelect')||{}).value||0); const b=list[i]; if(!b)return;
  const set=(id,val)=>{const el=document.getElementById(id); if(el)el.value=val||''};
- set('name',b.name); set('phone',b.phone);
+ set('name',b.name); set('phone',b.phone); if(BIZ_SITE&&b.co)set('bizCompany',b.co);
  const same=document.getElementById('sameAsOrderer'); same.checked=b.same!==false; syncDepositor(); if(!same.checked)set('depositorName',b.dep);
  set('zipcode',b.zip); set('addrBase',b.base); set('addrDetail',b.detail); buildAddress();
  ['phoneError','addressError'].forEach(id=>{const el=document.getElementById(id); if(el)el.style.display='none'});
