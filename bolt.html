@@ -52,12 +52,13 @@ li{background:#f4e4bd;border-radius:14px;padding:9px 12px;font-size:16px;line-he
 .btn:active{transform:translateY(3px);box-shadow:none}.btn.g{background:var(--green);color:#fff;box-shadow:0 4px 0 #0a3524}.btn.y{background:#fee500;color:#191919;box-shadow:0 4px 0 #c9b500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{font-size:17px}
 .lnk{border:0;background:none;color:#5b6a60;text-decoration:underline;min-height:44px;font-size:16px;margin-top:4px}
-#wd{background:#fff;border:2px solid #ecd9a4;border-radius:16px;padding:14px 12px;font-size:21px!important;line-height:1.4;color:var(--green)!important}#ws{font-size:15px!important}#star{display:flex;justify-content:center;gap:6px;margin:8px 0}#star svg{width:54px}
+#wd{background:#fff;border:2px solid #ecd9a4;border-radius:16px;padding:14px 12px;font-size:21px!important;line-height:1.4;color:var(--green)!important}#ws{font-size:15px!important}#crown{width:150px;display:block;margin:0 auto 6px}#win.king{background:radial-gradient(circle,#f9b81fdd,#8a4b04ee)}#win.king h2{font-size:38px}#win.king .card{position:relative;z-index:1;border:5px solid #f9b81f}
+.cf{position:absolute;top:-20px;width:10px;height:16px;animation:cf 3.2s linear infinite}@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}#star{display:flex;justify-content:center;gap:6px;margin:8px 0}#star svg{width:54px}
 </style>
 <section class="pane" id="start"><div class="card"><h1>해남 공구왕</h1><p>볼트 풀기 두뇌 퍼즐</p>
 <ol><li>볼트를 누르면 풀려서 <b>같은 색 상자</b>로 갑니다. 3개가 차면 출발!</li><li>맞는 상자가 없으면 <b>임시 자리</b>로 갑니다. 꽉 차면 막혀요.</li><li>작은 색 점은 판에 덮인 볼트라 아직 못 풉니다. <b>푸는 순서</b>를 생각하세요.</li></ol>
 <button class="btn" id="go"></button><button class="btn g" id="rk1">전체 랭킹 보기</button><button class="lnk" id="rst">1호부터 다시 하기</button><a class="lnk" href="/" style="display:block;line-height:44px">공구마켓으로 돌아가기</a><p id="note" hidden style="font-size:13px;color:#5b6a60">게임을 더 좋게 만들려고 이름 없이 플레이 기록과 별명을 저장합니다</p></div></section>
-<section class="pane" id="win" hidden><div class="card"><h2 id="wt"></h2><div id="star"></div><p id="wd"></p><p id="ws"></p><button class="btn" id="nx"></button><div class="two"><a class="btn g" href="https://haenamgonggu.kr/#products">진행 공구 보기</a><button class="btn y" id="share">친구에게 도전</button></div><button class="lnk" id="rk2">전체 랭킹 보기</button><p id="msg" role="status"></p></div></section>
+<section class="pane" id="win" hidden><div class="card"><h2 id="wt"></h2><svg id="crown" viewBox="0 0 120 70" hidden aria-hidden="true"><path d="M10 60L4 18l26 18L60 4l30 32 26-18-6 42z" fill="#f9b81f" stroke="#b97a05" stroke-width="4" stroke-linejoin="round"/><path d="M12 56h96v8H12z" fill="#d8321f"/><circle cx="60" cy="40" r="7" fill="#a346d6"/><circle cx="32" cy="46" r="5" fill="#45b83a"/><circle cx="88" cy="46" r="5" fill="#2b8cf0"/><circle cx="60" cy="5" r="5" fill="#ff7a2e"/></svg><div id="star"></div><p id="wd"></p><p id="ws"></p><button class="btn" id="nx"></button><div class="two"><a class="btn g" href="https://haenamgonggu.kr/#products">진행 공구 보기</a><button class="btn y" id="share">친구에게 도전</button></div><button class="lnk" id="rk2">전체 랭킹 보기</button><p id="msg" role="status"></p></div></section>
 <section class="pane" id="stuck" hidden><div class="card"><h2>막혔어요!</h2><p>임시 자리가 꽉 찼어요. 순서를 바꿔 볼까요?</p><button class="btn" id="s1"></button><button class="btn g" id="s2"></button><button class="lnk" id="s3">처음부터 다시 풀기</button></div></section>
 <style>
 #rank .card{padding:16px 14px}#rank h2{margin-bottom:8px}
@@ -78,7 +79,7 @@ li{background:#f4e4bd;border-radius:14px;padding:9px 12px;font-size:16px;line-he
 const PREVIEW = false;              // 미리보기용일 때만 true
 const HOME = 'haenamgonggu.kr';     // 이 주소에서만 실행
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbyRRrSpehlURG3XQZlprPQ9zxS32EEUtVAzMLTHxHaX0FSVizoWJqcOhwS4bs3ImtznFw/exec';                 // 게임 기록용 구글 앱스스크립트 웹앱 주소 (비우면 기록 안 함)
-const SEEDS = [10007,20014,30021,50754,51368,60042,75753,92115,93535,107324,112309,131678,143576,142237,154879,161693,172351,186264,194597,211021,217649,222758,233106,244446,262637,267157,270592,283668,302541,311308,317564,335600,332835,346841,350958,360810,383031,381785,399759,400683,413325,434182,435044,447376,461444,469250,480621,481266,495923,506271];          // 풀 수 있는지 검증하고 난이도순으로 고른 판 번호
+const SEEDS = [10007,20014,30021,50754,51368,60042,75753,92115,93535,107324,112309,131678,143576,142237,154879,161693,172351,186264,194597,211021,210953,220526,236175,242493,253771,261732,271088,286644,294853,305759,313937,324502,333486,341664,352322,367072,377513,383738,390645,400838,411651,427238,436532,447221,450594,465189,477769,483157,495241,501404,514604,527742,537842,546485,552276,560857,570802,583506,593358,606062,617030,623937,635339,646245,651633,661454,675212,681313,693552,707465,714403,725495,733859,746222,754245,767011,774600,782065,795916,803877,813574,822124,831418,843657,858283,865996,872872,885638,892731,901374,912838,926007,932046,948625,952370,967244,976817,987351,993421,1002095];          // 풀 수 있는지 검증하고 난이도순으로 고른 판 번호
 
 /*CORE*/
 /* ---- 판 만들기: 같은 번호는 언제나 같은 판 ---- */
@@ -101,7 +102,12 @@ const segD = (x, y, [a, b, c, d]) => { const u = c - a, v = d - b, l = u*u + v*v
 const sd = (P, x, y) => { let m = 1e9, ins = false; for (const s of P.s) { m = Math.min(m, segD(x, y, s)); if (P.f && (s[1] > y) !== (s[3] > y) && x < (s[2]-s[0]) * (y-s[1]) / (s[3]-s[1]) + s[0]) ins = !ins; } return (ins ? -m : m) - P.r; };
 /* 단계별 규칙: 다섯 판이 한 묶음. 첫 판은 쉬어 가고 다섯째 판이 고비, 묶음마다 전체가 조금씩 어려워짐 */
 const BASE = [5, 4, 4, 3, 3, 3, 3, 2, 2, 2];
-const rule = n => { const g = Math.min(9, Math.floor((n - 1) / 5)), w = (n - 1) % 5;
+/* 21호부터는 10호마다 한 계단씩 어려워지고, 그 안에서 다섯 판씩 오르내림 */
+const STEP = [[3,3,3,3,2],[3,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,1],[2,2,2,1,1],[2,2,2,1,1]];
+/* 도움: 되돌리기는 늘 1번, 자리 늘리기는 20호까지만, 힌트는 점점 줄어듦 */
+const aid = n => ({ undo: 1, hint: n <= 20 ? 3 : n <= 50 ? 2 : 1, add: n <= 20 ? 1 : 0 });
+const rule = n => { if (n > 20) { const d = Math.min(7, Math.floor((n - 21) / 10)), w = (n - 1) % 5; return { plates: Math.min(12, 8 + Math.min(2, d) + [0, 1, 1, 2, 2][w]), kinds: 6, spare: n % 10 === 0 && n >= 60 ? 1 : STEP[d][w], peak: w === 4 }; }
+  const g = Math.min(9, Math.floor((n - 1) / 5)), w = (n - 1) % 5;
   return { plates: Math.max(3, Math.min(12, 4 + g + [-2, -1, 0, 1, 1][w])), kinds: n < 3 ? 3 : n < 7 ? 4 : n < 16 ? 5 : 6, spare: Math.max(2, Math.min(5, BASE[g] + (w === 0 ? 1 : w === 4 ? -1 : 0))), peak: w === 4 }; };
 const build = (seed, n) => {
   const L = rule(n), q = rng(seed), I = k => Math.floor(q() * k), P = [], B = [];
@@ -166,7 +172,7 @@ const solve = (V, s0, cap = 30000) => {
   return go(s0, s0.out.reduce((a, o, i) => a + (o ? 2 ** i : 0), 0));
 };
 /* 호 번호로 판 만들기 */
-const level = n => { if (n <= SEEDS.length) return build(SEEDS[n - 1], n); for (let s = n * 7919;; s++) { const v = build(s, n); if (v && v.B.length > 20 && solve(v, init(v), 4000)) return v; } };
+const level = n => { if (n <= SEEDS.length) return build(SEEDS[n - 1], n); return null; };
 /*END*/
 
 const $ = i => document.getElementById(i);
@@ -260,13 +266,17 @@ const SP = 1, out = q => 1 - (1 - q) ** 3;
 const tw = (o, to, ms, e) => new Promise(ok => { const from = {}; for (const k in to) from[k] = o[k]; tws.push({ o, to, from, ms: Math.max(1, (calm ? ms * .4 : ms) * SP), e, ok, t: performance.now() }); wake(); });
 
 /* ---- 진행 ---- */
-const RANK = [[1,'견습생'],[6,'일꾼'],[12,'기술자'],[20,'반장'],[30,'달인'],[40,'명인'],[50,'공구왕']], rank = n => RANK.filter(r => n >= r[0]).pop()[1];
-let stage = Math.max(1, parseInt(mem.get('hbStage')) || 1), ship = +mem.get('hbShip') || 0, hist = [], undo = 3, hints = 3, add = 1, used = 0, busy = true, queued = -1, run = 0, began = 0, path = [];
-const hud = () => { $('no').innerHTML = `공구 ${stage}호<small>${rank(stage)}${rule(stage).peak ? ' · 고비' : ''}</small>`; const b = (i, t, n, ok = true) => { $(i).innerHTML = `${t}<small>${n}번 남음</small>`; $(i).disabled = !n || !ok; }; b('un', '되돌리기', undo, hist.length > 0); b('hn', '힌트', hints); b('ad', '자리 +1', add); };
+const RANK = [[1,'견습생'],[6,'일꾼'],[12,'기술자'],[20,'반장'],[30,'달인'],[40,'명인'],[50,'공구왕'],[75,'왕중왕'],[100,'전설']], rank = n => RANK.filter(r => n >= r[0]).pop()[1];
+if (mem.get('hbRules') !== '100b') { /* 21호 이후가 새 판으로 바뀌어, 그 뒤로 가 있던 사람은 51호부터 */
+  if (parseInt(mem.get('hbStage')) > 51) mem.set('hbStage', 51); if (+mem.get('hbBest') > 50) mem.set('hbBest', 50);
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('hbSolved_')) { const o = JSON.parse(localStorage.getItem(k)); for (const n in o) if (n > 20) delete o[n]; localStorage.setItem(k, JSON.stringify(o)); } } catch {}
+  mem.set('hbRules', '100b'); }
+let stage = Math.min(SEEDS.length, Math.max(1, parseInt(mem.get('hbStage')) || 1)), ship = +mem.get('hbShip') || 0, hist = [], undo = 1, hints = 3, add = 1, used = 0, busy = true, queued = -1, run = 0, began = 0, path = [];
+const hud = () => { $('no').innerHTML = `공구 ${stage}호<small>${rank(stage)}${rule(stage).peak ? ' · 고비' : ''}</small>`; const b = (i, t, n, ok = true) => { $(i).innerHTML = `${t}<small>${n}번 남음</small>`; $(i).disabled = !n || !ok; }; b('un', '되돌리기', undo, hist.length > 0); b('hn', '힌트', hints); b('ad', '자리 +1', add); $('ad').hidden = !aid(stage).add; };
 const say = s => { const e = $('say'); e.textContent = s; e.className = ''; void e.offsetWidth; e.className = 'on'; };
 const layout = () => { tws = []; vb = V.B.map((b, i) => S.out[i] ? { hide: 1, x: 0, y: 0, s: 1, r: 0, w: 'x' } : { x: OX + b.x, y: OY + b.y, s: 1, r: (i * 37 % 7 - 3) * .1, w: 'bd' }); vp = V.P.map((_, p) => ({ f: S.left[p] ? 0 : 1, w: 0, d: p % 2 ? .7 : -.7 })); bx = S.box.map(b => ({ o: 0, k: b ? b.k : -1 }));
   S.sp.forEach((i, a) => { if (i >= 0) vb[i] = { x: spXY(a)[0], y: spXY(a)[1], s: .95, r: 0, w: 'sp' }; }); S.box.forEach((b, j) => b?.ids.forEach((i, a) => vb[i] = { x: slotXY(j, a)[0], y: slotXY(j, a)[1], s: .88, r: 0, w: 'box', j })); wake(); };
-const open = () => { run++; if (!ac) try { ac = new (window.AudioContext || webkitAudioContext)() } catch {} ac?.resume?.(); V = level(stage); S = init(V); hist = []; undo = 3; hints = 3; add = 1; used = 0; queued = -1; path = []; began = live; log('start', { n: stage }); sprites(); layout(); hud(); for (const p of ['start', 'win', 'stuck']) $(p).hidden = true; busy = false; if (rule(stage).peak) say(`고비예요! 임시 자리 ${V.spare}칸`); };
+const open = () => { run++; if (!ac) try { ac = new (window.AudioContext || webkitAudioContext)() } catch {} ac?.resume?.(); V = level(stage); S = init(V); hist = []; ({ undo, hint: hints, add } = aid(stage)); used = 0; queued = -1; path = []; began = live; log('start', { n: stage }); sprites(); layout(); hud(); for (const p of ['start', 'win', 'stuck']) $(p).hidden = true; busy = false; if (stage > 20 && stage % 10 === 1) say(`${stage}호부터 더 어려워져요!`); else if (rule(stage).peak) say(`고비예요! 임시 자리 ${V.spare}칸`); };
 const stuck = () => { log('stuck', { n: stage }); $('s1').textContent = `한 수 되돌리기 (${undo}번)`; $('s1').hidden = !undo; $('s2').textContent = '임시 자리 한 칸 늘리기'; $('s2').hidden = !add; [330, 262, 196].forEach((f, i) => beep(f, .2, i * .13)); $('stuck').hidden = false; };
 const tap = async i => {
   if (busy) { queued = i; return; }
@@ -287,20 +297,23 @@ const tap = async i => {
   if (queued >= 0) { const q = queued; queued = -1; if (!S.out[q]) tap(q); }
 };
 /* 판을 깨면 나오는 글귀: 자유롭게 바꾸거나 더하세요 */
+const LAST = SEEDS.length;
 const WORDS = ["막힌 길도 순서를 바꾸면 길이 됩니다", "천천히 풀어도 풀린 것은 풀린 것입니다", "급할수록 먼저 한 칸을 비워 두세요", "오늘 푼 매듭 하나가 내일을 가볍게 합니다", "고비를 넘긴 당신, 잠깐 쉬어도 좋습니다", "씨앗은 서두르지 않아도 때가 되면 싹을 냅니다", "되돌아가는 것도 앞으로 가는 방법입니다", "안 보이던 것은 한 겹만 걷으면 보입니다", "좋은 밭은 하루에 만들어지지 않습니다", "어려운 판을 넘었으니 오늘 하루도 넘을 수 있습니다", "웃으면서 시작한 일은 절반이 쉽습니다", "남보다 늦어도 어제의 나보다는 빠릅니다", "비 온 뒤의 땅이 더 단단합니다", "모르겠으면 잠시 멈추고 다시 보세요", "포기하지 않은 사람만 보는 풍경이 있습니다", "작은 것을 잘 챙기는 사람이 큰일도 잘합니다", "바다는 파도가 있어서 살아 있습니다", "오늘 흘린 땀은 가을에 열매로 돌아옵니다", "욕심을 하나 내려놓으면 자리가 하나 생깁니다", "여기까지 온 당신은 이미 대단한 사람입니다", "함께 먹는 밥이 가장 맛있습니다", "꽉 찬 것 같아도 마음먹으면 틈이 있습니다", "뿌리가 깊으면 바람이 불어도 괜찮습니다", "한 번 막혔다고 끝난 것이 아닙니다", "생각이 깊어질수록 손은 가벼워집니다", "고마운 사람이 떠오르면 지금 전화해 보세요", "햇볕은 기다리는 밭에도 꼭 찾아옵니다", "남이 못 본 길을 당신이 찾아냈습니다", "쉬어 가는 것도 일의 한 부분입니다", "어려웠던 만큼 오래 기억에 남습니다", "좋은 일은 꾸준한 사람을 좋아합니다", "마음이 복잡할 때는 하나씩만 하세요", "실수는 다음 수를 알려주는 선생님입니다", "겨울을 견딘 배추가 더 달콤합니다", "당신의 끈기가 오늘의 가장 큰 수확입니다"];
 const won = () => {
   $('wd').textContent = WORDS[(stage - 1) % WORDS.length];
-  busy = true; const st = used ? used < 3 ? 2 : 1 : 3, up = rank(stage + 1) !== rank(stage); mem.set('hbStage', stage + 1); log('win', { n: stage, t: live - began, h: 3 - hints, u: 3 - undo, a: 1 - add }); flush();
+  busy = true; const st = used ? used < 3 ? 2 : 1 : 3, up = stage < LAST && stage !== 50 && rank(stage + 1) !== rank(stage); mem.set('hbStage', stage + 1); log('win', { n: stage, t: live - began, h: aid(stage).hint - hints, u: aid(stage).undo - undo, a: aid(stage).add - add }); flush();
   $('wt').textContent = `공구 ${stage}호 해결!`; $('star').innerHTML = [1, 2, 3].map(i => `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z" fill="${i <= st ? '#f9b81f' : '#e0d3ae'}" stroke="${i <= st ? '#c47f06' : '#c9ba8f'}" stroke-linejoin="round"/></svg>`).join('');
-  $('ws').textContent = (up ? `축하해요! '${rank(stage + 1)}'(으)로 승급했어요. ` : st < 3 ? '도움 없이 풀면 별 3개! ' : '도움 없이 풀었어요! ') + `지금까지 보낸 상자 ${ship.toLocaleString()}개`; $('nx').textContent = `공구 ${stage + 1}호 도전`; $('msg').textContent = '';
+  $('ws').textContent = (up ? `축하해요! '${rank(stage + 1)}'(으)로 승급했어요. ` : st < 3 ? '도움 없이 풀면 별 3개! ' : '도움 없이 풀었어요! ') + `지금까지 보낸 상자 ${ship.toLocaleString()}개`; const end = stage === LAST, king = stage === 50 || end; $('crown').toggleAttribute('hidden', !king); $('win').classList.toggle('king', king); document.querySelectorAll('.cf').forEach(e => e.remove());
+  if (king) { $('wt').textContent = end ? '전설의 공구왕!' : '해남 공구왕 등극!'; $('wd').textContent = end ? '100호를 모두 푼 당신, 더 풀 볼트가 없습니다' : '50호를 모두 넘은 당신이 공구왕입니다. 이제 왕중왕에 도전하세요'; for (let i = 0; i < 26; i++) { const c = document.createElement('div'); c.className = 'cf'; c.style.cssText = `left:${Math.random() * 100}%;background:${RIM[i % 6][0]};animation-delay:${-Math.random() * 3}s`; $('win').prepend(c); } }
+  $('nx').textContent = end ? '1호부터 다시 하기' : `공구 ${stage + 1}호 도전`; $('msg').textContent = '';
   [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, i * .1)); $('win').hidden = false;
-  solved[stage] = { n: stage, p: path, a: 1 - add }; mem.set(PK, JSON.stringify(solved)); best = Math.max(best, stage); mem.set('hbBest', best);
+  solved[stage] = { n: stage, p: path, a: aid(stage).add - add }; mem.set(PK, JSON.stringify(solved)); best = Math.max(best, stage); mem.set('hbBest', best);
   if (ONLINE) sync().then(r => { if (r?.me.rank && !$('win').hidden) $('ws').textContent += ` · 전체 ${r.total.toLocaleString()}명 중 ${r.me.rank.toLocaleString()}등`; }).catch(() => {});
 };
 const back = () => { if (!undo || !hist.length) return; run++; const extra = S.sp.length; S = hist.pop(); path.pop(); while (S.sp.length < extra) S.sp.push(-1); undo--; used++; queued = -1; busy = false; $('stuck').hidden = true; layout(); hud(); beep(260); };
 const more = () => { if (!add || busy) return; S.sp.push(-1); add--; used++; $('stuck').hidden = true; hud(); wake(); beep(700); };
 /* ---- 전체 랭킹: 별명은 자동으로 짓고, 원하면 바꿈 ---- */
-const ONLINE = PREVIEW || !!LOG_URL, PK = 'hbSolved_' + SEEDS.reduce((a, b) => (a * 31 + b) % 1e9, 7).toString(36);
+const ONLINE = PREVIEW || !!LOG_URL, PK = 'hbSolved_cete79';
 const pickOf = a => a[Math.random() * a.length | 0], autoNick = () => `${pickOf(['씩씩한','날쌘','반짝','든든한','신나는','용감한','느긋한','알찬','싱싱한','똑똑한'])} ${pickOf(['쌈배추','고구마','새우','꼬막','갈치','곱창김'])} ${10 + (Math.random() * 90 | 0)}`.slice(0, 10).trim();
 let nick = mem.get('hbNick') || autoNick(), solved = {}, best = +mem.get('hbBest') || Math.max(0, stage - 1), known = 0; mem.set('hbNick', nick);
 try { solved = JSON.parse(mem.get(PK)) || {}; } catch {}
@@ -317,8 +330,8 @@ $('un').onclick = $('s1').onclick = back; $('ad').onclick = $('s2').onclick = mo
 $('hn').onclick = () => { if (busy || !hints) return; const r = solve(V, copy(S)); if (!r) { say(r === null ? '이 길은 막혀요. 되돌려 보세요' : '너무 어려워요. 되돌려 보세요'); return; } hints--; used++; hud(); vb.forEach(b => b.g = 0); vb[r[0]].g = 1; wake(2600); setTimeout(() => { vb.forEach(b => b.g = 0); wake(); }, 2500); };
 cv.addEventListener('pointerdown', e => { if (!S || !$('start').hidden) return; const q = cv.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * LW - OX, y = (e.clientY - q.top) / q.height * LH - OY; let bi = -1, bd = 27; V.B.forEach((b, i) => { if (S.out[i]) return; let d = Math.hypot(b.x - x, b.y - y); if (!free(V, S, i)) d += 9; if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) tap(bi); });
 $('snd').onclick = () => { mute = !mute; mem.set('hgMute', mute ? '1' : '0'); sndIcon(); };
-$('nx').onclick = () => { stage++; open(); };
-$('go').textContent = stage > 1 ? `공구 ${stage}호 이어하기` : '게임 시작'; $('rst').hidden = stage < 2; $('go').onclick = open; $('rst').onclick = () => { stage = 1; open(); };
+$('nx').onclick = () => { stage = stage === LAST ? 1 : stage + 1; open(); };
+$('go').textContent = best >= LAST ? `공구 ${stage}호 다시 하기` : stage > 1 ? `공구 ${stage}호 이어하기` : '게임 시작'; $('rst').hidden = stage < 2; $('go').onclick = open; $('rst').onclick = () => { stage = 1; open(); };
 $('share').onclick = async () => {
   log('share', { n: stage });
   const url = `https://${HOME}/bolt.html` + (refOk ? '?ref=' + ref : ''), text = `해남 공구왕 ${stage}호까지 풀었어요! 몇 호까지 풀 수 있나요?`;
