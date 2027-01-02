@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>해남 공구왕</title>
+<meta name="claude:search" content="해남공구마켓의 모바일 볼트 풀기 두뇌 퍼즐. 겹겹이 쌓인 색판의 볼트를 순서대로 풀어 같은 모양의 택배상자에 3개씩 담는다. 임시 자리가 한정되어 순서를 잘못 잡으면 막힌다. 나무 작업판과 골판지 상자로 꾸민 나사 퍼즐, 스크류 퍼즐, 볼트 너트 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="해남공구마켓에서만 할 수 있는 볼트 풀기 두뇌 퍼즐. 순서를 잘 생각해야 공구왕이 됩니다!">
+<meta name="theme-color" content="#0f4b36">
+<meta property="og:title" content="해남 공구왕 - 볼트 풀기 퍼즐">
+<meta property="og:description" content="순서를 잘못 풀면 막힙니다. 몇 호까지 풀 수 있을까요?">
+<meta property="og:url" content="https://haenamgonggu.kr/bolt.html">
+<meta property="og:image" content="https://haenamgonggu.kr/icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--green:#176c46;--deep:#0f4b36;--orange:#f47b3e;--cream:#fff8e6;--ink:#1e2a23}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.5 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:relative;height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;color:#fff}
+#no{flex:1;font-size:25px;line-height:1.1}#no small{font-size:15px;color:#ffd58a;margin-left:6px}
+.ic{width:44px;height:44px;border:0;border-radius:14px;background:#1f6a4d;color:#fff;display:grid;place-items:center;padding:0}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#mid{flex:1;min-height:0;display:grid;place-items:center}
+canvas{display:block;touch-action:manipulation}
+#foot{display:flex;gap:8px;padding:6px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#foot button{flex:1;min-height:50px;border:0;border-radius:15px;background:var(--cream);color:var(--deep);font-size:17px;line-height:1.15;box-shadow:0 4px 0 #062a1d}#foot button:disabled{opacity:.4}#foot small{display:block;font-size:13px;color:#7a4a1c}
+#say{position:absolute;left:12px;right:12px;top:52%;text-align:center;font-size:34px;line-height:1.15;color:var(--cream);-webkit-text-stroke:8px var(--deep);paint-order:stroke fill;pointer-events:none;opacity:0;z-index:3}
+#say.on{animation:s 1.3s ease-out}@keyframes s{0%{opacity:0;transform:scale(.6)}15%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
+</style>
+</head>
+<body>
+<main id="stage">
+<div id="bar"><div id="no"></div><button class="ic" id="snd" aria-label="소리 켜기/끄기"></button><button class="ic" id="re" aria-label="이 판 다시 하기"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/></svg></button></div>
+<div id="mid"><canvas id="cv" aria-label="볼트 퍼즐판"></canvas></div>
+<div id="say" role="status"></div>
+<div id="foot"><button id="un"></button><button id="hn"></button><button id="ad"></button></div>
+
+<style>
+.pane{position:absolute;inset:0;z-index:5;display:flex;padding:18px;background:rgba(5,34,24,.78);text-align:center;overflow-y:auto}
+.card{width:100%;max-width:390px;margin:auto;background:var(--cream);border-radius:24px;padding:20px 18px;box-shadow:0 6px 0 #062a1d}
+h1,h2{margin:0;font-weight:400;line-height:1.1;color:var(--green)}h1{font-size:50px}h2{font-size:30px}
+.card p{margin:6px 0 0}
+ol{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:7px;text-align:left}
+li{background:#f4e4bd;border-radius:14px;padding:9px 12px;font-size:16px;line-height:1.35}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:12px;margin-top:12px;font-size:21px;text-decoration:none;text-align:center;background:var(--orange);color:#2b1206;box-shadow:0 4px 0 #b94f1b}
+.btn:active{transform:translateY(3px);box-shadow:none}.btn.g{background:var(--green);color:#fff;box-shadow:0 4px 0 #0a3524}.btn.y{background:#fee500;color:#191919;box-shadow:0 4px 0 #c9b500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{font-size:17px}
+.lnk{border:0;background:none;color:#5b6a60;text-decoration:underline;min-height:44px;font-size:16px;margin-top:4px}
+#star{display:flex;justify-content:center;gap:6px;margin:8px 0}#star svg{width:54px}
+</style>
+<section class="pane" id="start"><div class="card"><h1>해남 공구왕</h1><p>볼트 풀기 두뇌 퍼즐</p>
+<ol><li>볼트를 누르면 풀려서 <b>같은 색 상자</b>로 갑니다. 3개가 차면 출발!</li><li>맞는 상자가 없으면 <b>임시 자리</b>로 갑니다. 꽉 차면 막혀요.</li><li>작은 색 점은 판에 덮인 볼트라 아직 못 풉니다. <b>푸는 순서</b>를 생각하세요.</li></ol>
+<button class="btn" id="go"></button><button class="btn g" id="rk1">전체 랭킹 보기</button><button class="lnk" id="rst">1호부터 다시 하기</button><a class="lnk" href="/" style="display:block;line-height:44px">공구마켓으로 돌아가기</a><p id="note" hidden style="font-size:13px;color:#5b6a60">게임을 더 좋게 만들려고 이름 없이 플레이 기록과 별명을 저장합니다</p></div></section>
+<section class="pane" id="win" hidden><div class="card"><h2 id="wt"></h2><div id="star"></div><p id="ws"></p><button class="btn" id="nx"></button><div class="two"><a class="btn g" href="https://haenamgonggu.kr/#products">진행 공구 보기</a><button class="btn y" id="share">친구에게 도전</button></div><button class="lnk" id="rk2">전체 랭킹 보기</button><p id="msg" role="status"></p></div></section>
+<section class="pane" id="stuck" hidden><div class="card"><h2>막혔어요!</h2><p>임시 자리가 꽉 찼어요. 순서를 바꿔 볼까요?</p><button class="btn" id="s1"></button><button class="btn g" id="s2"></button><button class="lnk" id="s3">처음부터 다시 풀기</button></div></section>
+<style>
+#rank .card{padding:16px 14px}#rank h2{margin-bottom:8px}
+#me{background:var(--green);color:#fff;border-radius:16px;padding:10px 12px;font-size:17px;line-height:1.35}#me b{font-weight:400;font-size:23px;display:block}
+#nk{display:flex;gap:6px;margin-top:10px}#nk input{flex:1;font:16px/1 Jua,sans-serif;border:2px solid #d9c48d;border-radius:12px;padding:0 10px;height:44px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}#nk button{border:0;border-radius:12px;background:var(--orange);color:#2b1206;height:44px;padding:0 12px;font-size:16px}
+#rank ul{list-style:none;margin:10px 0 0;padding:0;max-height:38vh;overflow-y:auto;text-align:left}#rank ul li{display:flex;align-items:center;gap:10px;background:none;border-radius:10px;padding:7px 8px;font-size:17px;border-bottom:1px solid #eadbb2}
+#rank li i{font-style:normal;flex:none;width:34px;height:30px;line-height:30px;text-align:center;border-radius:9px;background:#eadbb2}#rank li:nth-child(1) i{background:#f9b81f}#rank li:nth-child(2) i{background:#c3cbd1}#rank li:nth-child(3) i{background:#dba06c}#rank li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rank li em{font-style:normal;flex:none;color:#7a4a1c}#rank li.on{background:#ffe9a8}
+#rs{font-size:14px;min-height:20px}
+</style>
+<section class="pane" id="rank" hidden style="z-index:6"><div class="card"><h2>전체 랭킹</h2><div id="me"></div>
+<form id="nk"><input id="nick" maxlength="10" autocomplete="off" aria-label="별명"><button type="submit">별명 바꾸기</button></form><p id="rs" role="status"></p><ul id="rl"></ul><button class="btn" id="rx">닫기</button></div></section>
+<section class="pane" id="lock" hidden><div class="card"><h2>해남공구마켓에서만<br>할 수 있는 게임이에요</h2><p>공식 사이트에서 열어 주세요.</p><a class="btn" href="https://haenamgonggu.kr/bolt.html">haenamgonggu.kr 로 가기</a></div></section>
+</main>
+
+<script>
+{
+/* ===== 설정 ===== */
+const PREVIEW = false;              // 미리보기용일 때만 true
+const HOME = 'haenamgonggu.kr';     // 이 주소에서만 실행
+const LOG_URL = '';                 // 게임 기록용 구글 앱스스크립트 웹앱 주소 (비우면 기록 안 함)
+const SEEDS = [10007,20014,30021,50754,51368,60042,75753,92115,93535,107324,112309,131678,143576,142237,154879,161693,172351,186264,194597,211021,217649,222758,233106,244446,262637,267157,270592,283668,302541,311308,317564,335600,332835,346841,350958,360810,383031,381785,399759,400683,413325,434182,435044,447376,461444,469250,480621,481266,495923,506271];          // 풀 수 있는지 검증하고 난이도순으로 고른 판 번호
+
+/*CORE*/
+/* ---- 판 만들기: 같은 번호는 언제나 같은 판 ---- */
+const BW = 348, BH = 410, R = 16.5, KN = 6;
+const COS = [1, .965926, .866025, .707107, .5, .258819, 0], cosd = q => { q = ((q % 24) + 24) % 24; return q <= 6 ? COS[q] : q <= 12 ? -COS[12 - q] : q <= 18 ? -COS[q - 12] : COS[24 - q]; }, sind = q => cosd(q - 6);
+const SH = [
+ { s: [[-46,0,46,0]], r: 25, b: [[-46,0],[46,0]] },
+ { s: [[-78,0,78,0]], r: 25, b: [[-78,0],[0,0],[78,0]] },
+ { s: [[0,0,0,0]], r: 62, b: [[0,-36],[31,18],[-31,18]] },
+ { s: [[0,-58,52,34],[52,34,-52,34],[-52,34,0,-58]], f: 1, r: 23, b: [[0,-54],[48,32],[-48,32]] },
+ { s: [[-42,-42,42,-42],[42,-42,42,42],[42,42,-42,42],[-42,42,-42,-42]], f: 1, r: 23, b: [[-42,-42],[42,-42],[42,42],[-42,42]] },
+ { s: [[-50,-55,-50,50],[-50,50,55,50]], r: 25, b: [[-50,-55],[-50,50],[55,50]] },
+ { s: [[-62,0,62,0],[0,-62,0,62]], r: 25, b: [[-62,0],[62,0],[0,-62],[0,62]] },
+ { s: [[-55,-45,-55,45],[-55,45,55,45],[55,45,55,-45]], r: 24, b: [[-55,-45],[-55,45],[55,45],[55,-45]] },
+ { s: [[-62,-44,0,-44],[0,-44,0,44],[0,44,62,44]], r: 24, b: [[-62,-44],[0,-44],[0,44],[62,44]] },
+ { s: [[-58,-46,0,46],[0,46,58,-46]], r: 25, b: [[-58,-46],[0,46],[58,-46]] },
+];
+const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const segD = (x, y, [a, b, c, d]) => { const u = c - a, v = d - b, l = u*u + v*v, t = l ? Math.max(0, Math.min(1, ((x-a)*u + (y-b)*v) / l)) : 0, p = x - a - t*u, q = y - b - t*v; return Math.sqrt(p*p + q*q); };
+const sd = (P, x, y) => { let m = 1e9, ins = false; for (const s of P.s) { m = Math.min(m, segD(x, y, s)); if (P.f && (s[1] > y) !== (s[3] > y) && x < (s[2]-s[0]) * (y-s[1]) / (s[3]-s[1]) + s[0]) ins = !ins; } return (ins ? -m : m) - P.r; };
+/* 단계별 규칙: 다섯 판이 한 묶음. 첫 판은 쉬어 가고 다섯째 판이 고비, 묶음마다 전체가 조금씩 어려워짐 */
+const BASE = [5, 4, 4, 3, 3, 3, 3, 2, 2, 2];
+const rule = n => { const g = Math.min(9, Math.floor((n - 1) / 5)), w = (n - 1) % 5;
+  return { plates: Math.max(3, Math.min(12, 4 + g + [-2, -1, 0, 1, 1][w])), kinds: n < 3 ? 3 : n < 7 ? 4 : n < 16 ? 5 : 6, spare: Math.max(2, Math.min(5, BASE[g] + (w === 0 ? 1 : w === 4 ? -1 : 0))), peak: w === 4 }; };
+const build = (seed, n) => {
+  const L = rule(n), q = rng(seed), I = k => Math.floor(q() * k), P = [], B = [];
+  const shuffle = a => { for (let i = a.length; i > 1;) { const j = I(i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  for (let z = 0; z < L.plates; z++) {
+    let top = null, tv = -1;
+    for (let t = 0, good = 0; t < 420 && good < 7; t++) {
+      const k = I(SH.length), S = SH[k], a = I(24), c = cosd(a), s = sind(a), cx = 30 + q() * (BW - 60), cy = 30 + q() * (BH - 60), m = (x, y) => [cx + x*c - y*s, cy + x*s + y*c];
+      const C = { k, a, cx, cy, r: S.r, f: S.f, s: S.s.map(e => [...m(e[0], e[1]), ...m(e[2], e[3])]), b: S.b.map(e => m(...e)) };
+      if (C.s.some(e => e[0] < C.r+3 || e[2] < C.r+3 || e[0] > BW-C.r-3 || e[2] > BW-C.r-3 || e[1] < C.r+3 || e[3] < C.r+3 || e[1] > BH-C.r-3 || e[3] > BH-C.r-3)) continue;
+      let cov = 0, ok = true; for (const b of B) { if (C.b.some(e => (e[0]-b.x) ** 2 + (e[1]-b.y) ** 2 < 1225)) { ok = false; break; } const d = sd(C, b.x, b.y); if (d < -9) cov++; else if (d < R + 2) { ok = false; break; } }
+      if (!ok) continue; good++; const v = Math.min(cov, 4) + q() * 1.5; if (v > tv) { tv = v; top = C; }
+    }
+    if (!top) continue; const p = P.length; P.push(top); for (const [x, y] of top.b) B.push({ x, y, p });
+  }
+  /* 3의 배수로 맞추기 */
+  if (B.length % 3 && !P.some((_, p) => B.filter(b => b.p === p).length > 2)) return null;
+  for (let t = 0; B.length % 3; t++) { if (t > 999) return null; const i = I(B.length); if (B.filter(b => b.p === B[i].p).length > 2) B.splice(i, 1); }
+  const g = B.length / 3, ks = shuffle([...Array(KN).keys()]).slice(0, L.kinds), trip = Array.from({ length: g }, (_, i) => ks[i % L.kinds]), all = shuffle(trip.flatMap(k => [k, k, k]));
+  B.forEach((b, i) => { b.k = all[i]; b.cov = P.map((_, j) => j).filter(j => j > b.p && sd(P[j], b.x, b.y) < R); });
+  /* 가운데로 옮기기 */
+  const ex = P.flatMap(p => p.s.flatMap(e => [[e[0]-p.r, e[1]-p.r], [e[2]-p.r, e[3]-p.r], [e[0]+p.r, e[1]+p.r], [e[2]+p.r, e[3]+p.r]])), mid = i => (Math.min(...ex.map(e => e[i])) + Math.max(...ex.map(e => e[i]))) / 2, dx = BW / 2 - mid(0), dy = BH / 2 - mid(1);
+  P.forEach(p => { p.cx += dx; p.cy += dy; p.s = p.s.map(e => [e[0]+dx, e[1]+dy, e[2]+dx, e[3]+dy]); p.b = p.b.map(e => [e[0]+dx, e[1]+dy]); }); B.forEach(b => { b.x += dx; b.y += dy; });
+  /* 상자 순서: 한 번 풀어 보면서 정해 자리가 적어도 길이 있게 */
+  const V = { P, B, Q: [], spare: L.spare };
+  for (let t = 0; t < 40; t++) {
+    const rest = Array(KN).fill(0); trip.forEach(k => rest[k]++); V.Q = [];
+    const more = s => { const ks = rest.map((n, k) => n ? k : -1).filter(k => k >= 0); if (!ks.length) return; const v = k => B.filter((b, i) => b.k === k && (s ? s.sp.includes(i) || free(V, s, i) : !b.cov.length)).length + q() * .9; const sc = ks.map(v), k = q() < .78 ? ks[sc.indexOf(Math.max(...sc))] : ks[I(ks.length)]; rest[k]--; V.Q.push(k); };
+    more(); more(); const s = init(V);
+    for (;;) { if (s.n === B.length) return V; while (V.Q.length < s.q + 2 && rest.some(n => n)) more(s);
+      const m = [], o = []; B.forEach((_, i) => { if (can(V, s, i)) (hit(V, s, i) >= 0 ? m : o).push(i); }); const c = m.length ? m : o; if (!c.length) break; act(V, s, c[I(c.length)]); }
+  }
+  return null;
+};
+/* ---- 규칙 ---- */
+const init = V => ({ out: V.B.map(() => 0), left: V.P.map((_, p) => V.B.filter(b => b.p === p).length), box: [0, 1].map(j => j < V.Q.length ? { k: V.Q[j], ids: [] } : null), q: 2, sp: Array(V.spare).fill(-1), n: 0 });
+const copy = s => ({ out: [...s.out], left: [...s.left], box: s.box.map(b => b && { k: b.k, ids: [...b.ids] }), q: s.q, sp: [...s.sp], n: s.n });
+const free = (V, s, i) => !s.out[i] && V.B[i].cov.every(p => !s.left[p]);
+const hit = (V, s, i) => s.box.findIndex(b => b && b.k === V.B[i].k);
+const can = (V, s, i) => free(V, s, i) && (hit(V, s, i) >= 0 || s.sp.includes(-1));
+const act = (V, s, i, ev = []) => {
+  s.out[i] = 1; s.n++; s.left[V.B[i].p]--;
+  let j = hit(V, s, i);
+  if (j < 0) { const a = s.sp.indexOf(-1); s.sp[a] = i; ev.push({ t: 'sp', i, a }); return ev; }
+  s.box[j].ids.push(i); ev.push({ t: 'box', i, j, a: s.box[j].ids.length - 1 });
+  while ((j = s.box.findIndex(b => b && b.ids.length === 3)) >= 0) {
+    const old = s.box[j].ids, nb = s.q < V.Q.length ? { k: V.Q[s.q++], ids: [] } : null; s.box[j] = nb; ev.push({ t: 'ship', j, old });
+    if (nb) for (let a = 0; a < s.sp.length && nb.ids.length < 3; a++) if (s.sp[a] >= 0 && V.B[s.sp[a]].k === nb.k && hit(V, s, s.sp[a]) === j) { const b = s.sp[a]; s.sp[a] = -1; nb.ids.push(b); ev.push({ t: 'box', i: b, j, a: nb.ids.length - 1 }); }
+  }
+  return ev;
+};
+/* 풀이 찾기: 길이 있으면 순서를, 없으면 null, 너무 오래 걸리면 undefined */
+const solve = (V, s0, cap = 30000) => {
+  const seen = new Set(), N = V.B.length; let nodes = 0;
+  const go = (s, key) => {
+    if (s.n === N) return []; if (seen.has(key)) return null; seen.add(key); if (++nodes > cap) return undefined;
+    const mv = []; for (let i = 0; i < N; i++) if (can(V, s, i)) mv.push([hit(V, s, i) >= 0 ? 0 : V.Q[s.q] === V.B[i].k ? 1 : 2, i]);
+    mv.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    for (const [, i] of mv) { const t = copy(s); act(V, t, i); const r = go(t, key + 2 ** i); if (r) return [i, ...r]; if (r === undefined) return undefined; }
+    return null;
+  };
+  return go(s0, s0.out.reduce((a, o, i) => a + (o ? 2 ** i : 0), 0));
+};
+/* 호 번호로 판 만들기 */
+const level = n => { if (n <= SEEDS.length) return build(SEEDS[n - 1], n); for (let s = n * 7919;; s++) { const v = build(s, n); if (v && v.B.length > 20 && solve(v, init(v), 4000)) return v; } };
+/*END*/
+
+const $ = i => document.getElementById(i);
+const svg = b => `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">${b}</svg>`;
+const ART = {
+ cab: svg(`<path d="M32 4C14 6 7 22 9 38c1 13 11 22 23 22s22-9 23-22C57 22 50 6 32 4z" fill="#5fae3a"/><path d="M12 24c-5 15 1 32 18 35-9-9-14-22-18-35zM52 24c5 15-1 32-18 35 9-9 14-22 18-35z" fill="#3d8a2a"/><path d="M32 8c-11 3-16 15-15 28 1 12 7 20 15 21 8-1 14-9 15-21C48 23 43 11 32 8z" fill="#d9ec8e"/><path d="M32 12c-6 5-9 14-8 26 1 10 4 16 8 18 4-2 7-8 8-18 1-12-2-21-8-26z" fill="#fbf7cf"/><path d="M32 20v35M32 32l-6-8M32 32l6-8M32 43l-7-8M32 43l7-8" stroke="#c3d977" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+ pot: svg(`<path d="M5 47C9 29 25 12 47 10c6-1 12-5 13-3 1 3-3 7-4 13-4 21-22 36-39 36-5 0-8 4-11 3-3-1-2-6-1-12z" fill="#a63a5c"/><path d="M5 47c6 4 30 3 50-24-5 20-22 33-38 33-5 0-8 4-11 3-3-1-2-6-1-12z" fill="#7d2444"/><path d="M17 33c6-9 14-14 23-16" stroke="#d9708c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 42l6-2M40 33l4-4M20 48l4 0M38 22l4 1" stroke="#64183a" stroke-width="2" stroke-linecap="round"/>`),
+ shr: svg(`<path d="M47 12C28 4 8 16 8 36c0 13 10 22 24 22l12-2-6-7c-9 2-16-3-16-12 0-9 9-14 19-11l12 1c3-6 1-12-6-15z" fill="#f58a5c"/><path d="M8 36c0 13 10 22 24 22l12-2-6-7c-9 2-16-3-16-12-5 3-10 3-14-1z" fill="#dd6238"/><path d="M34 11l3 14M21 15l8 13M11 26l12 7M9 41l14-2M16 52l10-7M29 58l3-9" stroke="#ffd0b0" stroke-width="2.6" stroke-linecap="round"/><path d="M43 55l14-4-4 6 5 5-16-4z" fill="#dd6238"/><circle cx="46" cy="18" r="3" fill="#2a1420"/><circle cx="47" cy="17" r="1" fill="#fff"/><path d="M53 20c6 4 8 12 5 20M51 24c3 5 3 10 0 15" stroke="#dd6238" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M26 47l-2 7M36 27l1 7M29 30l4 6" stroke="#dd6238" stroke-width="2.4" stroke-linecap="round"/>`),
+ coc: svg(`<path d="M32 8C14 8 4 24 5 38c1 12 13 18 27 18s26-6 27-18C60 24 50 8 32 8z" fill="#8a5a44"/><path d="M5 38c1 12 13 18 27 18s26-6 27-18c-12 9-42 9-54 0z" fill="#5f3a2c"/><path d="M32 9v46M24 10C16 22 15 42 20 53M40 10c8 12 9 32 4 43M17 14C8 25 7 38 11 48M47 14c9 11 10 24 6 34" stroke="#f3dfc4" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 9c4-5 12-5 16 0-4 4-12 4-16 0z" fill="#f3dfc4"/>`),
+ gim: svg(`<path d="M8 18L46 8l11 36-38 12z" fill="#0c2a25"/><path d="M7 14L45 5l11 35-38 12z" fill="#1f4f43"/><path d="M12 20l32-8M15 28l31-8M18 37l31-9M21 45l31-9" stroke="#3c7a66" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/><path d="M22 10l10-2 12 36-10 3z" fill="#f47b3e"/><path d="M29 20l5-1.400M31 26l5-1.400M33 32l5-1.400" stroke="#fff8e6" stroke-width="3" stroke-linecap="round"/>`),
+ fis: svg(`<path d="M4 50C2 38 12 34 20 32 32 29 30 18 40 11 47 6 57 6 61 13c-2 6-7 8-12 9-8 2-7 15-20 21-9 4-15 3-19 9-1 2-5 2-6-2z" fill="#c9dbe8"/><path d="M4 50c5-9 15-8 23-12 12-6 10-19 21-22 5-1 9-1 13-3-2 6-7 8-12 9-8 2-7 15-20 21-9 4-15 3-19 9-1 2-5 2-6-2z" fill="#7fa5c0"/><path d="M12 36c10-5 15-4 20-13 3-6 7-11 13-13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 32c8-4 10-8 14-14 3-5 7-9 13-11l-4 7C32 20 31 29 20 32z" fill="#3f6f93"/><circle cx="51" cy="13" r="3.600" fill="#fff"/><circle cx="52" cy="13" r="2" fill="#16283a"/><path d="M61 13c-3 2-6 3-9 3" stroke="#16283a" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M45 15c-1 3 0 5 2 7" stroke="#3f6f93" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+};
+const KEY = ['cab','pot','shr','coc','fis','gim'], RIM = [['#45b83a','#1f7a1c'],['#a346d6','#64209a'],['#ff7a2e','#bd4506'],['#e8313a','#96121a'],['#2b8cf0','#0d4f9e'],['#f7c51e','#a97c00']];
+const IMG = KEY.map(k => { const m = new Image(); m.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART[k]); m.onload = () => { if (V) faces(); wake(); }; return m; });
+const COL = [['#8fb3cf','#4d728f'],['#d9b48a','#936b3f'],['#9ccbb0','#4f8467'],['#c9aee0','#7d5c9c'],['#e3cf86','#9a8234'],['#e0a9a4','#9c5a54']];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mem = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch {} } };
+/* 파트너 추천 링크(?ref=PT-0000)를 본 사이트와 똑같이 기억 */
+const ref = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase(), refOk = /^PT-\d{4,}(-\d{2,})?$/.test(ref);
+if (refOk) { mem.set('haenamPartnerRef', ref); mem.set('haenamPartnerRefTime', String(Date.now())); }
+
+/* ---- 플레이 기록: 이름·전화번호 없이 무작위 번호로만 ---- */
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
+const who = (() => { let v = mem.get('hbWho'); if (!/^[a-z0-9]{12}$/.test(v || '')) mem.set('hbWho', v = rid(12)); return v; })(), visit = rid(10);
+let logs = [], live = 0, unsent = 0, lastTouch = Date.now();
+const log = (k, o = {}) => { if (LOG_URL) logs.push({ k, ...o }); };
+const flush = () => { if (!LOG_URL) return; if (unsent) { log('time', { t: unsent }); unsent = 0; } if (!logs.length) return;
+  const e = logs.splice(0, 60), body = JSON.stringify({ v: who, s: visit, r: String(mem.get('haenamPartnerRef') || ''), e });
+  if (!navigator.sendBeacon?.(LOG_URL, body)) fetch(LOG_URL, { method: 'POST', body, mode: 'no-cors', keepalive: true }).catch(() => {}); };
+if (LOG_URL) {
+  $('note').hidden = false;
+  addEventListener('pointerdown', () => { lastTouch = Date.now(); }, true);
+  setInterval(() => { if (!document.hidden && Date.now() - lastTouch < 60000) { live++; unsent++; } }, 1000); /* 1분 넘게 손을 안 대면 세지 않음 */
+  setInterval(flush, 30000); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => document.hidden && flush());
+  document.querySelector('#win a').addEventListener('click', () => log('shop', { n: stage }));
+  if (location.hostname.endsWith(HOME)) log('visit');
+}
+
+let ac, mute = mem.get('hgMute') === '1';
+const beep = (f, d = .1, at = 0, type = 'triangle', v = .12) => { if (mute || !ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); };
+const crank = () => { for (let i = 0; i < 4; i++) beep(190 + i * 45, .035, i * .045, 'square', .05); };
+const sndIcon = () => $('snd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${mute ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 9c1.500 2 1.500 4 0 6M19.500 6.500c3 3.500 3 7.500 0 11"/>'}</svg>`;
+sndIcon();
+
+/* ---- 화면 ---- */
+const LW = 360, LH = 600, OX = 6, OY = 184, cv = $('cv'), cx = cv.getContext('2d');
+let Z = 1, V = null, S = null, vb = [], vp = [], bx = [], spr = [], face = [], tws = [], hot = 0, looping = false;
+const boxXY = j => [6 + j * 178, 46], slotXY = (j, a) => [boxXY(j)[0] + 35 + a * 50, 99], spXY = a => [100 + a * 46, 157];
+const cnv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * Z); c.height = Math.ceil(h * Z); const g = c.getContext('2d'); g.scale(Z, Z); f(g); return c; };
+const hexa = (g, r) => { g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3)); g.closePath(); };
+/* 볼트 머리: 상자와 같은 색 테두리 + 상품 그림 */
+const faces = () => { face = RIM.map(([c, d], k) => cnv(44, 44, g => { g.translate(22, 22);
+  g.fillStyle = d; g.beginPath(); g.arc(0, 2.8, 17.8, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 17.8, 0, 7); g.fill();
+  g.fillStyle = d; g.beginPath(); g.arc(0, 0, 13.6, 0, 7); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(0, .6, 12.9, 0, 7); g.fill();
+  g.drawImage(IMG[k], -12, -11.5, 24, 24); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, 0, 15.7, 3.4, 5.1); g.stroke(); })); };
+const shape = (g, P) => { g.lineCap = g.lineJoin = 'round'; g.lineWidth = P.r * 2; g.beginPath(); if (P.f) { P.s.forEach((e, i) => i ? g.lineTo(e[0], e[1]) : g.moveTo(e[0], e[1])); g.closePath(); g.fill(); } else for (const e of P.s) { g.moveTo(e[0], e[1]); g.lineTo(e[2] + .01, e[3]); } g.stroke(); };
+const sprites = () => { spr = V.P.map((P, i) => { const [c, d] = COL[(i + V.P[0].k) % COL.length]; return cnv(BW + 12, BH + 12, g => { g.translate(6, 6);
+  g.save(); g.translate(0, 3.5); g.shadowColor = 'rgba(40,20,5,.55)'; g.shadowBlur = 7 * Z; g.shadowOffsetY = 2 * Z; g.fillStyle = g.strokeStyle = d; shape(g, P); g.restore(); g.fillStyle = g.strokeStyle = '#ffffff'; shape(g, P); g.globalCompositeOperation = 'source-atop';
+  g.save(); g.translate(0, 1.5); g.fillStyle = g.strokeStyle = c; shape(g, { ...P, r: P.r - .8 }); g.restore();
+  g.globalCompositeOperation = 'source-over'; for (const b of V.B) if (b.p === i) { g.fillStyle = d; g.beginPath(); g.arc(b.x, b.y, 10, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(b.x, b.y, 7.5, 0, 7); g.fill(); } }); }); };
+const fit = () => { const w = $('mid').clientWidth, h = $('mid').clientHeight, f = Math.min(w / LW, h / LH), D = Math.min(2.5, devicePixelRatio || 1); cv.style.width = LW * f + 'px'; cv.style.height = LH * f + 'px'; Z = f * D; cv.width = LW * Z; cv.height = LH * Z; faces(); if (V) sprites(); wake(); };
+const rr = (x, y, w, h, r, c) => { cx.fillStyle = c; cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fill(); };
+const txt = (s, x, y, z, c, al = 'center') => { cx.font = z + 'px Jua,sans-serif'; cx.textAlign = al; cx.textBaseline = 'middle'; cx.fillStyle = c; cx.fillText(s, x, y); };
+const bolt = i => { const b = vb[i]; if (b.hide) return; cx.save(); cx.translate(b.x + (b.w === 'box' ? bx[b.j].o : 0), b.y); if (b.s > 1.02) { cx.fillStyle = 'rgba(30,15,5,.25)'; cx.beginPath(); cx.arc(5, 12 * b.s, 15, 0, 7); cx.fill(); } if (b.w === 'bd') { cx.fillStyle = 'rgba(30,15,5,.3)'; cx.beginPath(); cx.arc(1.5, 4.5, 19, 0, 7); cx.fill(); } cx.rotate(b.r); cx.scale(b.s, b.s); cx.drawImage(face[V.B[i].k], -22, -22, 44, 44); if (b.g) { cx.strokeStyle = '#ffe14d'; cx.lineWidth = 4; cx.beginPath(); cx.arc(0, 0, 20 + Math.sin(performance.now() / 120) * 2, 0, 7); cx.stroke(); } cx.restore(); };
+/* 판에 덮인 볼트: 그림 없이 작은 색 점으로만 (앞 볼트와 확실히 구분) */
+const under = i => { const b = vb[i], [c, d] = RIM[V.B[i].k]; cx.fillStyle = d; cx.beginPath(); cx.arc(b.x, b.y, 10, 0, 7); cx.fill(); cx.fillStyle = c; cx.beginPath(); cx.arc(b.x, b.y, 8, 0, 7); cx.fill(); };
+const draw = () => {
+  cx.setTransform(Z, 0, 0, Z, 0, 0); cx.clearRect(0, 0, LW, LH); if (!V) return;
+  /* 작업판 */
+  rr(OX, OY + 4, BW, BH, 18, '#8a5a26'); rr(OX, OY, BW, BH, 18, '#f1d9a6'); cx.fillStyle = '#dfbf83'; for (let y = 20; y < BH; y += 37) for (let x = 20; x < BW; x += 38.5) { cx.beginPath(); cx.arc(OX + x, OY + y, 3, 0, 7); cx.fill(); }
+  /* 임시 자리 */
+  rr(OX, 133, BW, 46, 14, '#0a3526'); txt('임시', 40, 148, 15, '#ffd58a'); txt('자리', 40, 165, 15, '#ffd58a');
+  S.sp.forEach((_, a) => { const [x, y] = spXY(a); cx.fillStyle = '#1f6a4d'; cx.beginPath(); cx.arc(x, y, 18, 0, 7); cx.fill(); cx.fillStyle = '#06241a'; cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill(); });
+  /* 다음에 올 상자: 왼쪽부터 차례대로 */
+  const nx = V.Q.slice(S.q); txt(nx.length ? '다음' : '마지막 상자예요!', 8, 21, 17, '#ffd58a', 'left');
+  nx.slice(0, 5).forEach((k, i) => { const w = i ? 44 : 60, x = i ? 62 + i * 49 : 46, y = i ? 7 : 2, h = i ? 29 : 37; rr(x, y + 2.5, w, h, 8, RIM[k][1]); rr(x, y, w, h, 8, RIM[k][0]); rr(x + w / 2 - h / 2 + 2, y + 2, h - 4, h - 4, 6, '#fff8e6'); cx.drawImage(IMG[k], x + w / 2 - h / 2 + 3, y + 3, h - 6, h - 6); });
+  if (nx.length > 5) txt('+' + (nx.length - 5), 353, 22, 16, '#cfe6da', 'right');
+  /* 택배상자 */
+  S.box.forEach((b, j) => { const [x, y] = boxXY(j), k = bx[j].k, o = bx[j].o; if (k < 0) { rr(x, y, 170, 82, 12, '#0a3526'); return; }
+    rr(x + o, y + 3, 170, 80, 12, RIM[k][1]); rr(x + o, y, 170, 79, 12, RIM[k][0]); rr(x + o + 68, y + 2, 34, 30, 9, '#fff8e6');
+    cx.drawImage(IMG[k], x + o + 71, y + 3, 28, 28); for (let a = 0; a < 3; a++) { const [u, v] = slotXY(j, a); cx.fillStyle = RIM[k][1]; cx.beginPath(); cx.arc(u + o, v, 16.5, 0, 7); cx.fill(); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.arc(u + o, v, 8, 0, 7); cx.fill(); } });
+  /* 겹친 판과 볼트 */
+  cx.save(); cx.beginPath(); cx.rect(0, OY - 30, LW, LH); cx.clip();
+  V.P.forEach((P, p) => { const v = vp[p]; if (v.f < 1) { cx.save(); cx.translate(OX + P.cx + Math.sin(v.w * 30) * 4 * v.w, OY + P.cy + v.f * v.f * 480); cx.rotate(v.f * v.d); cx.globalAlpha = .9 * (1 - v.f * v.f); cx.drawImage(spr[p], -P.cx - 6, -P.cy - 6, BW + 12, BH + 12); cx.restore(); } if (S.left[p]) V.B.forEach((b, i) => { if (!S.out[i] && b.cov.includes(p)) under(i); }); V.B.forEach((b, i) => { if (b.p === p && vb[i].w === 'bd' && free(V, S, i)) bolt(i); }); });
+  cx.restore();
+  V.B.forEach((_, i) => { if (vb[i].w !== 'bd') bolt(i); });
+};
+const wake = (ms = 120) => { hot = Math.max(hot, performance.now() + ms); if (!looping) { looping = true; requestAnimationFrame(loop); } };
+const loop = t => { for (const w of tws) { const q = Math.max(0, Math.min(1, (t - w.t) / w.ms)), e = w.e ? w.e(q) : q; for (const k in w.to) w.o[k] = w.from[k] + (w.to[k] - w.from[k]) * e; if (q >= 1) { w.done = true; w.ok(); } } tws = tws.filter(w => !w.done); draw(); if (tws.length || t < hot) requestAnimationFrame(loop); else looping = false; };
+const SP = 1, out = q => 1 - (1 - q) ** 3;
+const tw = (o, to, ms, e) => new Promise(ok => { const from = {}; for (const k in to) from[k] = o[k]; tws.push({ o, to, from, ms: Math.max(1, (calm ? ms * .4 : ms) * SP), e, ok, t: performance.now() }); wake(); });
+
+/* ---- 진행 ---- */
+const RANK = [[1,'견습생'],[6,'일꾼'],[12,'기술자'],[20,'반장'],[30,'달인'],[40,'명인'],[50,'공구왕']], rank = n => RANK.filter(r => n >= r[0]).pop()[1];
+let stage = Math.max(1, parseInt(mem.get('hbStage')) || 1), ship = +mem.get('hbShip') || 0, hist = [], undo = 3, hints = 3, add = 1, used = 0, busy = true, queued = -1, run = 0, began = 0, path = [];
+const hud = () => { $('no').innerHTML = `공구 ${stage}호<small>${rank(stage)}${rule(stage).peak ? ' · 고비' : ''}</small>`; const b = (i, t, n, ok = true) => { $(i).innerHTML = `${t}<small>${n}번 남음</small>`; $(i).disabled = !n || !ok; }; b('un', '되돌리기', undo, hist.length > 0); b('hn', '힌트', hints); b('ad', '자리 +1', add); };
+const say = s => { const e = $('say'); e.textContent = s; e.className = ''; void e.offsetWidth; e.className = 'on'; };
+const layout = () => { tws = []; vb = V.B.map((b, i) => S.out[i] ? { hide: 1, x: 0, y: 0, s: 1, r: 0, w: 'x' } : { x: OX + b.x, y: OY + b.y, s: 1, r: (i * 37 % 7 - 3) * .1, w: 'bd' }); vp = V.P.map((_, p) => ({ f: S.left[p] ? 0 : 1, w: 0, d: p % 2 ? .7 : -.7 })); bx = S.box.map(b => ({ o: 0, k: b ? b.k : -1 }));
+  S.sp.forEach((i, a) => { if (i >= 0) vb[i] = { x: spXY(a)[0], y: spXY(a)[1], s: .95, r: 0, w: 'sp' }; }); S.box.forEach((b, j) => b?.ids.forEach((i, a) => vb[i] = { x: slotXY(j, a)[0], y: slotXY(j, a)[1], s: .88, r: 0, w: 'box', j })); wake(); };
+const open = () => { run++; if (!ac) try { ac = new (window.AudioContext || webkitAudioContext)() } catch {} ac?.resume?.(); V = level(stage); S = init(V); hist = []; undo = 3; hints = 3; add = 1; used = 0; queued = -1; path = []; began = live; log('start', { n: stage }); sprites(); layout(); hud(); for (const p of ['start', 'win', 'stuck']) $(p).hidden = true; busy = false; if (rule(stage).peak) say(`고비예요! 임시 자리 ${V.spare}칸`); };
+const stuck = () => { log('stuck', { n: stage }); $('s1').textContent = `한 수 되돌리기 (${undo}번)`; $('s1').hidden = !undo; $('s2').textContent = '임시 자리 한 칸 늘리기'; $('s2').hidden = !add; [330, 262, 196].forEach((f, i) => beep(f, .2, i * .13)); $('stuck').hidden = false; };
+const tap = async i => {
+  if (busy) { queued = i; return; }
+  vb.forEach(b => b.g = 0);
+  if (!free(V, S, i)) { beep(140, .12); for (const p of V.B[i].cov) if (S.left[p]) { vp[p].w = 1; tw(vp[p], { w: 0 }, 420); } return; }
+  if (!can(V, S, i)) { beep(140, .12); say('둘 자리가 없어요'); return; }
+  busy = true; const id = run; hist.push(copy(S)); path.push(i); const p = V.B[i].p, ev = act(V, S, i), b = vb[i]; hud(); crank();
+  b.w = 'fly'; await tw(b, { s: 1.35, r: b.r - 5, y: b.y - 8 }, 190); if (id !== run) return;
+  if (!S.left[p]) { tw(vp[p], { f: 1 }, 620); beep(110, .2, .12, 'sine', .2); }
+  for (const e of ev) {
+    if (e.t === 'ship') { const o = bx[e.j]; ship++; [523, 659, 880].forEach((f, n) => beep(f, .13, n * .06)); await tw(o, { o: -380 }, 240, q => q * q); if (id !== run) return; e.old.forEach(n => vb[n].hide = 1); const nb = ev.slice(ev.indexOf(e) + 1).find(x => x.t === 'ship' && x.j === e.j); o.k = nb ? V.B[nb.old[0]].k : S.box[e.j] ? S.box[e.j].k : -1; if (o.k >= 0) { o.o = 380; await tw(o, { o: 0 }, 230, out); if (id !== run) return; } else o.o = 0; }
+    else { const v = vb[e.i], [x, y] = e.t === 'sp' ? spXY(e.a) : slotXY(e.j, e.a); v.w = 'fly'; await tw(v, { x, y, s: e.t === 'sp' ? .95 : .88, r: 0 }, 230, out); if (id !== run) return; v.w = e.t; v.j = e.j; beep(e.t === 'sp' ? 300 : 620 + e.a * 110, .09); }
+  }
+  mem.set('hbShip', ship); busy = false;
+  if (S.n === V.B.length) return won();
+  if (!V.B.some((_, n) => can(V, S, n))) return stuck();
+  if (S.sp.filter(x => x < 0).length === 1 && ev[0].t === 'sp') say('임시 자리 1칸!');
+  if (queued >= 0) { const q = queued; queued = -1; if (!S.out[q]) tap(q); }
+};
+const won = () => {
+  busy = true; const st = used ? used < 3 ? 2 : 1 : 3, up = rank(stage + 1) !== rank(stage); mem.set('hbStage', stage + 1); log('win', { n: stage, t: live - began, h: 3 - hints, u: 3 - undo, a: 1 - add }); flush();
+  $('wt').textContent = `공구 ${stage}호 해결!`; $('star').innerHTML = [1, 2, 3].map(i => `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z" fill="${i <= st ? '#f9b81f' : '#e0d3ae'}" stroke="${i <= st ? '#c47f06' : '#c9ba8f'}" stroke-linejoin="round"/></svg>`).join('');
+  $('ws').textContent = (up ? `축하해요! '${rank(stage + 1)}'(으)로 승급했어요. ` : st < 3 ? '도움 없이 풀면 별 3개! ' : '도움 없이 풀었어요! ') + `지금까지 보낸 상자 ${ship.toLocaleString()}개`; $('nx').textContent = `공구 ${stage + 1}호 도전`; $('msg').textContent = '';
+  [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, i * .1)); $('win').hidden = false;
+  solved[stage] = { n: stage, p: path, a: 1 - add }; mem.set(PK, JSON.stringify(solved)); best = Math.max(best, stage); mem.set('hbBest', best);
+  if (ONLINE) sync().then(r => { if (r?.me.rank && !$('win').hidden) $('ws').textContent += ` · 전체 ${r.total.toLocaleString()}명 중 ${r.me.rank.toLocaleString()}등`; }).catch(() => {});
+};
+const back = () => { if (!undo || !hist.length) return; run++; const extra = S.sp.length; S = hist.pop(); path.pop(); while (S.sp.length < extra) S.sp.push(-1); undo--; used++; queued = -1; busy = false; $('stuck').hidden = true; layout(); hud(); beep(260); };
+const more = () => { if (!add || busy) return; S.sp.push(-1); add--; used++; $('stuck').hidden = true; hud(); wake(); beep(700); };
+/* ---- 전체 랭킹: 별명은 자동으로 짓고, 원하면 바꿈 ---- */
+const ONLINE = PREVIEW || !!LOG_URL, PK = 'hbSolved_' + SEEDS.reduce((a, b) => (a * 31 + b) % 1e9, 7).toString(36);
+const pickOf = a => a[Math.random() * a.length | 0], autoNick = () => `${pickOf(['씩씩한','날쌘','반짝','든든한','신나는','용감한','느긋한','알찬','싱싱한','똑똑한'])} ${pickOf(['쌈배추','고구마','새우','꼬막','갈치','곱창김'])} ${10 + (Math.random() * 90 | 0)}`.slice(0, 10).trim();
+let nick = mem.get('hbNick') || autoNick(), solved = {}, best = +mem.get('hbBest') || Math.max(0, stage - 1), known = 0; mem.set('hbNick', nick);
+try { solved = JSON.parse(mem.get(PK)) || {}; } catch {}
+const demo = () => { /* 미리보기용 예시 순위 */ const a = [['갈치잡이', 50], ['해남댁', 47], ['싱싱한 꼬막 31', 44], ['황산 김씨', 41], ['볼트박사', 38], ['든든한 새우 72', 35], ['주말농부', 31], ['날쌘 갈치 15', 27], ['공구초보', 22], ['알찬 고구마 48', 16], ['느긋한 김 63', 9], ['반짝 쌈배추 20', 4]].map(([nick, best]) => ({ nick, best })); if (best) a.push({ nick, best, me: 1 }); a.sort((x, y) => y.best - x.best); const i = a.findIndex(x => x.me); return { total: a.length, top: a, me: { rank: i + 1, best, nick } }; };
+const ask = async b => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); try { const r = await fetch(LOG_URL, { method: 'POST', body: JSON.stringify(b), signal: c.signal }); return await r.json(); } finally { clearTimeout(t); } };
+const sync = async () => { if (PREVIEW) return demo(); let r; for (let k = 0; k < 5; k++) { const wins = []; for (let n = known + 1; solved[n] && wins.length < 15; n++) wins.push(solved[n]); r = await ask({ t: 'rank', v: who, nick, wins }); if (!r || !r.me) throw new Error('rank'); const go = r.me.best !== known; known = r.me.best; if (!go || !solved[known + 1]) break; } return r; };
+const showRank = r => { $('me').textContent = ''; const b = document.createElement('b'); b.textContent = nick; $('me').append(b, r.me.rank ? `${r.me.best}호까지 해결 · ${r.total.toLocaleString()}명 중 ${r.me.rank.toLocaleString()}등` : '1호를 깨면 순위에 올라가요');
+  $('rl').textContent = ''; r.top.forEach((x, i) => { const li = document.createElement('li'), a = document.createElement('i'), n = document.createElement('span'), e = document.createElement('em'); a.textContent = i + 1; n.textContent = x.nick; e.textContent = `${x.best}호 ${rank(x.best)}`; if (x.me) li.className = 'on'; li.append(a, n, e); $('rl').append(li); }); };
+const openRank = async () => { $('nick').value = nick; $('rank').hidden = false; $('rs').textContent = '불러오는 중이에요'; try { showRank(await sync()); $('rs').textContent = PREVIEW ? '다른 사람 순위는 예시입니다' : ''; } catch { $('rs').textContent = '순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요'; } };
+$('rk1').hidden = $('rk2').hidden = !ONLINE; $('rk1').onclick = $('rk2').onclick = openRank; $('rx').onclick = () => { $('rank').hidden = true; };
+$('nk').onsubmit = async e => { e.preventDefault(); const v = $('nick').value.replace(/\s+/g, ' ').trim(), old = nick; if (!v) { nick = autoNick(); } else if (!/^[가-힣a-zA-Z0-9 ]{2,10}$/.test(v)) { $('rs').textContent = '한글, 영어, 숫자로 2~10자만 쓸 수 있어요'; return; } else nick = v;
+  $('nick').value = nick; $('nick').blur(); $('rs').textContent = '바꾸는 중이에요'; try { const r = await sync(); if (r.nickNo) { nick = old; $('nick').value = old; showRank(r); $('rs').textContent = '이미 있거나 쓸 수 없는 별명이에요'; return; } mem.set('hbNick', nick); showRank(r); $('rs').textContent = '별명을 바꿨어요'; } catch { nick = old; $('rs').textContent = '바꾸지 못했어요. 잠시 뒤 다시 해 주세요'; } };
+$('un').onclick = $('s1').onclick = back; $('ad').onclick = $('s2').onclick = more; $('re').onclick = $('s3').onclick = () => { if ($('start').hidden) open(); };
+$('hn').onclick = () => { if (busy || !hints) return; const r = solve(V, copy(S)); if (!r) { say(r === null ? '이 길은 막혀요. 되돌려 보세요' : '너무 어려워요. 되돌려 보세요'); return; } hints--; used++; hud(); vb.forEach(b => b.g = 0); vb[r[0]].g = 1; wake(2600); setTimeout(() => { vb.forEach(b => b.g = 0); wake(); }, 2500); };
+cv.addEventListener('pointerdown', e => { if (!S || !$('start').hidden) return; const q = cv.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * LW - OX, y = (e.clientY - q.top) / q.height * LH - OY; let bi = -1, bd = 27; V.B.forEach((b, i) => { if (S.out[i]) return; let d = Math.hypot(b.x - x, b.y - y); if (!free(V, S, i)) d += 9; if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) tap(bi); });
+$('snd').onclick = () => { mute = !mute; mem.set('hgMute', mute ? '1' : '0'); sndIcon(); };
+$('nx').onclick = () => { stage++; open(); };
+$('go').textContent = stage > 1 ? `공구 ${stage}호 이어하기` : '게임 시작'; $('rst').hidden = stage < 2; $('go').onclick = open; $('rst').onclick = () => { stage = 1; open(); };
+$('share').onclick = async () => {
+  log('share', { n: stage });
+  const url = `https://${HOME}/bolt.html` + (refOk ? '?ref=' + ref : ''), text = `해남 공구왕 ${stage}호까지 풀었어요! 몇 호까지 풀 수 있나요?`;
+  if (navigator.share) try { await navigator.share({ title: '해남 공구왕', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + '\n' + url); $('msg').textContent = '복사했어요. 카톡에 붙여넣어 보내세요!'; } catch { $('msg').textContent = url; }
+};
+V = level(stage); S = init(V); layout(); hud();
+const ro = new ResizeObserver(fit); ro.observe($('mid')); fit(); document.fonts?.ready.then(() => wake());
+if (!(PREVIEW || location.hostname === HOME || location.hostname === 'www.' + HOME)) { $('start').hidden = true; $('lock').hidden = false; }
+}
+</script>
+</body>
+</html>
